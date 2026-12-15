@@ -1,0 +1,154 @@
+/* Isolated start screen; the existing game layout is untouched. */
+body.menu-pending > :not(#main-menu):not(#fullscreen-toggle):not(#ambient-scene):not(#backdrop):not(#mist):not(#vignette),
+body.menu-pending > :not(#main-menu):not(#fullscreen-toggle):not(#ambient-scene):not(#backdrop):not(#mist):not(#vignette) * {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+body.menu-pending #ground,
+body.menu-pending #world,
+body.menu-pending #intro div,
+body.menu-pending #guide { animation: none !important; }
+#main-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  padding: 64px 18px 58px;
+  overflow: auto;
+  align-content: safe center;
+  isolation: isolate;
+  background: radial-gradient(ellipse at 50% 55%, #07526b70 0%, #07526b20 50%, transparent 75%);
+  transition: opacity .38s ease, transform .38s ease;
+}
+#main-menu.menu-leaving { opacity: 0; transform: scale(1.035); }
+#main-menu .menu-shell {
+  position: relative;
+  width: min(560px, 100%);
+  text-align: center;
+  padding: 22px 24px 28px;
+  border: 4px solid #243449;
+  border-radius: 19px;
+  background: linear-gradient(180deg,#fff9e0 0%,#fff0c8 100%);
+  box-shadow: 0 7px #243449, 0 13px #0a405c80, inset 0 4px #fffef1, inset 0 -7px #e4ba7a;
+  animation: menu-arrive .58s cubic-bezier(.2,.75,.3,1) both;
+}
+#main-menu .menu-badge {
+  display: inline-block;
+  padding: 5px 14px;
+  margin: 0 0 8px;
+  color: #fff9df;
+  background: #b93b48;
+  border: 3px solid #243449;
+  border-radius: 7px;
+  box-shadow: 0 3px #243449;
+  font-size: 12px;
+  letter-spacing: .12em;
+}
+#main-menu .menu-crest { display: flex; align-items: center; justify-content: center; height: 86px; }
+#main-menu .menu-crest i { width: 82px; height: 82px; filter: drop-shadow(0 4px #24344930); }
+#main-menu .menu-crest i:first-child { transform: rotate(-8deg) translateX(7px); }
+#main-menu .menu-crest i:last-child { transform: rotate(9deg) translateX(-7px); }
+#main-menu h1 {
+  margin: 1px 0 0;
+  font: 400 clamp(35px, 5.3vw, 64px)/1.05 Russo, Arial, sans-serif;
+  letter-spacing: -.045em;
+  color: #243449;
+  text-shadow: 0 3px #e8c48c;
+}
+#main-menu h1 small { display: inline; font-size: .48em; color: #9c4737; }
+#main-menu .menu-city { margin-top: 12px; color: #ad413b; font-size: 18px; letter-spacing: .17em; }
+#main-menu .menu-tagline { margin: 14px 0 24px; font-size: 16px; color: #536477; }
+#main-menu button { display: block; width: min(310px, 100%); margin: 0 auto; }
+/* Exact same glyphs and box styling as the game's audio controls. */
+#main-menu .menu-audio {
+  position: absolute; top: var(--edge); right: var(--edge); z-index: 1;
+  display: flex; gap: 6px;
+}
+#main-menu .menu-audio button {
+  width: 44px; height: 46px; padding: 0; margin: 0;
+  border-radius: 12px; font-size: 25px;
+}
+#main-menu #menu-music[aria-pressed='false'] { text-decoration: line-through; }
+#main-menu .menu-audio button:disabled { opacity: .65; cursor: default; }
+@media (max-width: 600px), (max-height: 600px) {
+  #main-menu .menu-audio button { width: 40px; height: 40px; font-size: 19px; }
+}
+#menu-play {
+  position: relative;
+  overflow: hidden;
+  min-height: 70px;
+  background: linear-gradient(#ffe892, #ffc13c 65%, #f6ae29);
+  border: 4px solid #243449;
+  box-shadow: inset 0 4px #fff5bb,inset 0 -7px #d58a24,0 6px #243449;
+  font-size: 29px;
+  animation: menu-play-breathe 2.6s ease-in-out infinite;
+}
+#menu-play span { font-size: .72em; margin-right: 8px; }
+#menu-play::after {
+  content: ''; position: absolute; top: -20%; bottom: -20%; width: 20%; left: -35%;
+  background: #fffbe3a0; transform: skewX(-22deg); pointer-events: none;
+  animation: menu-shine 3.4s ease-in-out infinite;
+}
+#menu-play:hover { animation: none; transform: translateY(-4px) scale(1.025); filter: brightness(1.1); }
+#menu-play:active { animation: none; transform: translateY(5px) scale(.98); box-shadow: inset 0 2px #fff5bb,inset 0 -3px #d58a24,0 1px #243449; }
+#menu-about { margin-top: 16px !important; min-height: 43px; background: #fff5d5; box-shadow: inset 0 3px #fffef2,inset 0 -4px #e6c690,0 3px #243449; font-size: 16px; }
+#menu-info { margin: 15px auto 0; max-width: 420px; }
+#menu-info p { color: #3b5060; font-size: 14px; }
+#main-menu .menu-bottom { position: absolute; bottom: 17px; left: 50%; translate: -50% 0; width: max-content; max-width: 72%; color: #fff5d5; text-shadow: 0 2px 3px #243449, 1px 0 #243449; font-size: 11px; letter-spacing: .09em; text-align: center; }
+#main-menu .menu-rosa { position: absolute; right: max(2vw, calc(50% - 560px)); bottom: 5vh; width: min(20vw, 260px); max-height: 39vh; object-fit: contain; filter: drop-shadow(4px 5px #16354e60); pointer-events: none; z-index: -1; }
+#fullscreen-toggle {
+  position: fixed; right: var(--edge); bottom: var(--edge); z-index: 31;
+  display: grid; place-items: center; padding: 0; width: 48px; height: 48px;
+  background: var(--paper); box-shadow: inset 0 3px #fffef2,inset 0 -4px #e6c690,0 3px #243449;
+}
+#fullscreen-toggle svg { width: 24px; height: 24px; }
+#fullscreen-toggle:disabled { opacity: .55; cursor: default; }
+@keyframes menu-arrive { from { opacity: 0; transform: translateY(18px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes menu-play-breathe { 0%,100% { box-shadow: inset 0 4px #fff5bb,inset 0 -7px #d58a24,0 6px #243449,0 0 0 0 #ffbd3840; } 50% { box-shadow: inset 0 4px #fff5bb,inset 0 -7px #d58a24,0 6px #243449,0 0 0 6px #ffbd3870; } }
+@keyframes menu-shine { 0%, 48% { left: -35%; } 75%,100% { left: 125%; } }
+@media (max-width: 1050px) { #main-menu .menu-rosa { display: none; } }
+@media (max-width: 820px) and (min-height: 511px) {
+  body:not(.menu-pending) #fullscreen-toggle { bottom: calc(clamp(104px, 17dvh, 174px) + 12px); }
+}
+@media (max-width: 600px), (max-height: 600px) {
+  #main-menu .menu-shell { padding: 15px 16px 19px; }
+  #main-menu .menu-crest { height: 59px; }
+  #main-menu .menu-crest i { width: 56px; height: 56px; }
+  #main-menu .menu-tagline { margin: 10px 0 16px; font-size: 14px; }
+  #menu-play { min-height: 55px; font-size: 24px; }
+  #menu-about { margin-top: 12px !important; }
+  #fullscreen-toggle { width: 42px; height: 42px; }
+}
+@media (max-height: 400px) { #main-menu { place-items: start center; padding-bottom: 18px; } #main-menu .menu-bottom { display: none; } #main-menu .menu-crest { display: none; } }
+@media (prefers-reduced-motion: reduce) { #main-menu, #main-menu *, #main-menu *::after { animation: none !important; transition: none !important; } }
+
+/* Keep controls reachable when the expanded description takes more space. */
+#main-menu .menu-audio { position: fixed }
+#menu-info p { margin: 0 }
+@media (max-width: 1100px) and (max-height: 850px) {
+  #main-menu .menu-shell { padding: 14px 16px 18px }
+  #main-menu .menu-crest { height: 54px }
+  #main-menu .menu-crest i { width: 52px; height: 52px }
+  #menu-play { min-height: 52px; font-size: 24px }
+  #main-menu .menu-tagline { margin: 8px 0 14px }
+}
+@media (max-height: 760px) {
+  #main-menu .menu-bottom { display: none }
+}
+@media (max-width: 1100px) and (min-height: 651px) and (max-height: 770px), (max-height: 600px) {
+  #main-menu .menu-crest { display: none }
+  #main-menu:has(#menu-about[aria-expanded=true]) .menu-tagline { display: none }
+  #main-menu:has(#menu-about[aria-expanded=true]) .menu-city { margin-bottom: 12px }
+}
+@media (max-height: 540px) {
+  #main-menu .menu-crest, #main-menu .menu-badge, #main-menu .menu-tagline { display: none }
+  #main-menu { padding: 56px 66px 20px; place-items: center }
+  #main-menu .menu-shell { padding: 10px 12px 14px }
+  #main-menu h1 { font-size: 32px }
+  #main-menu .menu-city { font-size: 13px; margin: 6px 0 10px }
+  #menu-play { min-height: 44px; padding: 4px }
+  #menu-about { margin-top: 10px !important; min-height: 36px; padding: 4px }
+  #menu-info { margin-top: 10px }
+  #menu-info p { font-size: 13px }
+}

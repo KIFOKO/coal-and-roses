@@ -9,7 +9,7 @@ function applyGrade() {
   $('backdrop').style.filter = colorFilter(grade.background)
   $('ground').style.filter = colorFilter(grade.tiles)
   world.style.filter = colorFilter(grade.buildings)
-  for(const el of document.querySelectorAll('header, aside, #resultsButton, #guide, #panel, #action, #placement, #skip, #help, #toast'))
+  for(const el of document.querySelectorAll('#main-menu, #fullscreen-toggle, header, aside, #resultsButton, #guide, #panel, #action, #placement, #skip, #help, #toast'))
     el.style.filter = colorFilter(grade.menu)
   for(const [id,key] of [['mist','fog'],['bloom','bloom'],['vignette','vignette']]) {
     $(id).hidden = !grade.scene[key]

@@ -10,6 +10,7 @@ const { pathToFileURL } = require('node:url')
       const errors = []
       p.on('pageerror', e=>{ errors.push(e.message); console.error(e.message) })
       await p.goto(pathToFileURL('index.html').href)
+      await p.click('#menu-play')
       await p.waitForSelector('#intro',{state:'detached'})
       assert.equal(await p.locator('#debug').isVisible(),false)
       await p.keyboard.press('F3')

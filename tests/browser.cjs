@@ -6,6 +6,7 @@ const { chromium } = require('playwright'),
     const url = require('node:url').pathToFileURL(process.argv[2] || 'index.html').href
     const touch = await browser.newPage({ offline: true, hasTouch: true })
     await touch.goto(url)
+    await touch.tap('#menu-play')
     await touch.waitForSelector('#intro', { state: 'detached' })
     await touch.tap('#skip')
     for (const [width, height] of [
@@ -45,6 +46,8 @@ const { chromium } = require('playwright'),
             p.mouse.click(...(await p.evaluate((i) => coords(i), id))),
           next = () => click('#speech .green')
         await p.goto(url)
+        assert.equal(await ev(() => gameStarted), false)
+        await click('#menu-play')
         const gesture = async (target) => {
           await p.waitForTimeout(280)
           assert.equal(await ev(() => !$('hand').hidden), !!target)
@@ -63,7 +66,7 @@ const { chromium } = require('playwright'),
               .map((b) => b.id)
               .join(),
           ),
-          'dig,skip',
+          'fullscreen-toggle,dig,skip',
         )
 
         await gesture(true)
@@ -243,6 +246,7 @@ const { chromium } = require('playwright'),
         assert.equal(await ev(() => hearts.has(0)), true)
         console.log(w, d.suggestedFilename())
         await p.reload()
+        await click('#menu-play')
         assert.equal(await ev(() => found.size), 0)
         await click('#skip')
         assert.equal(await ev(() => step), 'free')

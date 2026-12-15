@@ -13,7 +13,7 @@ $('skip').onclick = () => {
 }
 // Перехватываем клик до обработчиков карты, чтобы он выполнял одно действие.
 document.addEventListener('click', e => {
-  if (!advance || e.target.closest('#skip, #inspector, #debug')) return
+  if (!advance || e.target.closest('#skip, #inspector, #debug, #fullscreen-toggle, #main-menu')) return
   e.stopPropagation()
   advance()
 }, true)

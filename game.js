@@ -91,9 +91,10 @@ function update() {
 }
 let clicks = 0, manual = 0, passive = 0, moves = 0, spent = 0, result
 let simulatedSeconds = 0
-const started = performance.now()
+let gameStarted = false, started = 0
 let last = started
 function tick() {
+  if (!gameStarted) return
   const now = performance.now()
   if (!paused) {
     const income = rate() * (now - last) / 1000
@@ -688,5 +689,13 @@ document.addEventListener('keydown', (e) => {
 })
 paintIcons()
 update()
-hello()
-setTimeout(() => $('intro').remove(), 2100)
+// Start only when the player has left the main menu.
+function startGame() {
+  if (gameStarted) return
+  gameStarted = true
+  started = last = performance.now()
+  document.body.classList.remove('menu-pending')
+  hello()
+  setTimeout(() => $('intro').remove(), 2100)
+}
+if (!$('main-menu')) startGame()

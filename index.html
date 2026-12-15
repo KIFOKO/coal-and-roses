@@ -4,9 +4,46 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Уголь и розы · Донецк</title>
   <link rel="stylesheet" href="style.css" />
-  <body class="start">
+  <link rel="stylesheet" href="menu.css" />
+  <link rel="stylesheet" href="atmosphere.css" />
+  <body class="start menu-pending">
+    <section id="main-menu" aria-labelledby="menu-title">
+      <div class="menu-audio" role="group" aria-label="Звук и музыка">
+        <button id="menu-sfx" type="button" class="box" aria-pressed="true" aria-label="Выключить эффекты" title="Выключить эффекты">🔊</button>
+        <button id="menu-music" type="button" class="box" aria-pressed="true" aria-label="Выключить музыку" title="Выключить музыку">♫</button>
+      </div>
+      <div class="menu-shell">
+        <div class="menu-badge"><span>ИГРА-ПУТЕШЕСТВИЕ</span></div>
+        <div class="menu-crest" aria-hidden="true">
+          <i data-art="14"></i><i data-art="15"></i>
+        </div>
+        <h1 id="menu-title"><span>Уголь</span> <small>и</small> <span>розы</span></h1>
+        <div class="menu-city">Д О Н Е Ц К</div>
+        <p class="menu-tagline">Построй город. Открой его историю.</p>
+        <button id="menu-play" type="button"><span aria-hidden="true">▶</span> Играть</button>
+        <button id="menu-about" type="button" aria-expanded="false" aria-controls="menu-info">Об игре</button>
+        <div id="menu-info" hidden>
+          <p>Добывай уголь, строй город и вместе с Розой открой 12 достопримечательностей. Собери любимые места на своей открытке!</p>
+        </div>
+      </div>
+      <div class="menu-bottom">12 МЕСТ · ОДИН ГОРОД · ТВОЯ ИСТОРИЯ</div>
+
+      <div class="menu-companion">
+        <div id="rosa-greeting" aria-live="polite">Привет! Построим город вместе?</div>
+        <button id="menu-rosa-button" type="button" aria-label="Поговорить с Розой">
+          <img class="menu-rosa" src="assets/guide.png" alt="Роза" />
+          <span class="rosa-name">Роза <span aria-hidden="true">✦</span></span>
+        </button>
+      </div>
+    </section>
+    <button id="fullscreen-toggle" type="button" title="Полноэкранный режим" aria-label="Полноэкранный режим" aria-pressed="false">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M8 3H3v5 M16 3h5v5 M21 16v5h-5 M3 16v5h5" />
+      </svg>
+    </button>
     <canvas id="backdrop" aria-hidden="true"></canvas>
     <div id="mist"></div>
+    <div id="ambient-scene" aria-hidden="true"></div>
     <canvas id="ground" aria-hidden="true"></canvas>
     <canvas
       id="world"
@@ -106,5 +143,7 @@
     <script src="profile.js"></script>
     <script src="grading.js"></script>
     <script src="debug.js"></script>
+    <script src="menu.js"></script>
+    <script src="atmosphere.js"></script>
   </body>
 </html>
