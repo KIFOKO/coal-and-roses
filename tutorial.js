@@ -13,7 +13,7 @@ $('skip').onclick = () => {
 }
 // Перехватываем клик до обработчиков карты, чтобы он выполнял одно действие.
 document.addEventListener('click', e => {
-  if (!advance || e.target.closest('#skip, #inspector, #debug, #fullscreen-toggle, #main-menu')) return
+  if (panel.open || !advance || e.target.closest('#skip, #inspector, #debug, #fullscreen-toggle, #main-menu')) return
   e.stopPropagation()
   advance()
 }, true)
@@ -21,10 +21,11 @@ document.addEventListener('click', e => {
 function guide(next, target, proceed) {
   $('hand').hidden = true
   step = next
+  syncRoses()
   focusTarget = target
   requestAnimationFrame(spotlight)
   advance = proceed
-  $('skip').hidden = skipped || ['free','postcard'].includes(step)
+  $('skip').hidden = skipped || step === 'free'
   document.body.classList.toggle('reading', Boolean(proceed))
   paused = Boolean(proceed)
   for (const drop of $('rain').getAnimations({ subtree: true })) {
@@ -47,12 +48,11 @@ function guide(next, target, proceed) {
     return
   }
   $('snapshot').hidden = true
-  $('guide').hidden = false
-  $('guide').dataset.mood = 'hi'
+  if (next === 'parkStory') { $('guide').hidden = true; return }
   const line = document.createElement('p')
   line.textContent = rosa.lessons[next]
   $('speech').replaceChildren(line)
-  setNarrator(next === 'growth' || next === 'postcard')
+  setNarrator(next === 'growth', lessonMoods[next])
   if (proceed) $('speech').append(button('Дальше →', null, 'green'))
 }
 function hello() {
@@ -71,34 +71,24 @@ function tutorialTick() {
   }
 }
 function afterMine() {
-  guide('cross', null, explainIncome)
-}
-function explainIncome() {
-  $('rate').hidden = false
-  guide('income', 'digbox', () => {
-    $('xp').hidden = false
-    update()
-    guide('level', 'xp', () => guide('save', 'dig'))
-  })
+  $('rate').hidden = $('xp').hidden = false
+  update()
+  guide('income', 'digbox', () => guide('save', 'dig'))
 }
 function afterPark() {
-  guide('vein', null, () => guide('selectMine'))
+  guide('parkStory')
+  gallery(places[0])
+  panel.addEventListener('close', () => {
+    if (step === 'parkStory') guide('vein', null, () => guide('selectMine'))
+  }, {once:true})
 }
 function afterMove() {
   guide('saveUpgrade', 'dig')
   tutorialTick()
 }
 function afterUpgrade() {
-  guide('upgraded', null, () => {
-    $('album').hidden = false
-    guide('book', 'album', () => {
-      for (const id of ['brand', 'sfx', 'city-sound', 'sound', 'help']) $(id).hidden = false
-      guide('controls', 'sound', () => {
-        guide('free')
-        story(0)
-      })
-    })
-  })
+  for (const id of ['brand','album','sfx','city-sound','sound']) $(id).hidden = false
+  guide('upgraded', null, () => guide('free'))
 }
 function allowed(id) {
   if (!available(id) || paused || reveal(id, performance.now()) < .8) return false
@@ -198,6 +188,16 @@ function suggest(now) {
   const elapsed = now - idleSince - 14000
   if (step !== 'free' || panel.open || choice || !action.hidden || elapsed < 0) return hideHints()
   const empty = island.filter(id => available(id) && !cells.has(id))
+  const pending = nextStop()
+  if (pending !== undefined && !$('album').hidden && $('guide').hidden) {
+    const r = $('album').getBoundingClientRect()
+    hints[0].textContent = pending === 0 ? 'Найди скамейку в альбоме' : 'Задание в альбоме!'
+    hints[0].style.left = Math.max(90,Math.min(innerWidth-90,r.left+r.width/2))+'px'
+    hints[0].style.top = (bottomPanel()?r.top-60:r.bottom+12)+'px'
+    hints[0].hidden = false
+    hints[1].hidden = true
+    return
+  }
   const options = []
   if (money >= prices[found.size]) options.push(['Открой место!', empty.filter(id => !rich(id)).concat(empty)])
   if (mines() < tier()+2 && money >= minePrice()) options.push(['Построй шахту!', empty.filter(rich).concat(empty)])

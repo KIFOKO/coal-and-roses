@@ -164,18 +164,27 @@ document.addEventListener('keydown', e => {
 // Сохраняем вид города без интерфейса и без зависимости от сетевых ресурсов.
 function drawCityPhoto(g) {
   g.save()
-  const w = Math.min(innerWidth,unit*(size()*2+.28),innerHeight*1300/790)
-  const h = w*790/1300
-  const x = Math.max(0,Math.min(innerWidth-w,cx-w/2))
-  const y = Math.max(0,Math.min(innerHeight-h,cy-h/2))
-  for(const layer of [$('backdrop'),$('ground'),world]) {
-    g.filter = layer.style.filter
-    g.drawImage(layer,x,y,w,h,0,0,1300,790)
-    if(layer===$('backdrop')) {
-      g.filter = 'none'
-      g.fillStyle = 'rgba(190,217,225,'+grade.scene.fog/160+')'
-      g.fillRect(0,0,1300,790)
+  // Статичный кадр без интерфейса, меток, частиц и незавершённых анимаций.
+  g.filter = $('backdrop').style.filter || 'none'
+  g.drawImage($('backdrop'), 0,0,1300,790)
+  const previous = {c,unit,cx,origin}
+  try {
+    c = g
+    unit = 790 / (size() + 1.65)
+    const ids = island.slice(0,landCount())
+    const offsets = ids.map(id => id%7 - Math.floor(id/7))
+    cx = 650 - (Math.min(...offsets)+Math.max(...offsets))*unit/2
+    origin = 1.38*unit
+    g.filter = $('ground').style.filter || 'none'
+    terrain(Infinity,true)
+    g.filter = world.style.filter || 'none'
+    const depth = id => id%7 + Math.floor(id/7)
+    for (const id of [...cells.keys()].sort((a,b)=>depth(a)-depth(b))) {
+      const b = cells.get(id), [x,y] = coords(id)
+      building(b,x,y-.025*unit)
     }
+  } finally {
+    ;({c,unit,cx,origin} = previous)
   }
   g.filter = 'none'
   const shade = g.createRadialGradient(650,395,260,650,395,790)

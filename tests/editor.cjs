@@ -7,7 +7,7 @@ const assert = require('node:assert/strict')
   try {
     const page = await browser.newPage({offline: true})
     await page.goto(pathToFileURL('editor.html').href)
-    assert.equal(await page.locator('textarea').count(), 34)
+    assert.equal(await page.locator('textarea').count(), await page.evaluate(()=>Object.keys(rosa.lessons).length+Object.keys(rosa.stories).length))
     const value = 'Роза "здесь"\n<привет>'
     await page.locator('textarea').first().fill(value)
     await page.fill('input', 'кованых фигур')
@@ -21,7 +21,7 @@ const assert = require('node:assert/strict')
     assert.equal(data.stories['Парк кованых фигур'], await page.evaluate(() => rosa.stories['Парк кованых фигур']))
     await page.goto(pathToFileURL('index.html').href)
     assert.deepEqual(Object.keys(data.stories), await page.evaluate(() => places.map(p => p.name)))
-    console.log('34 реплики, поиск, возврат исходного текста и экспорт проверены')
+    console.log('Реплики, поиск, возврат исходного текста и экспорт проверены')
   } finally {
     await browser.close()
   }

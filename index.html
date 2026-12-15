@@ -20,19 +20,19 @@
         </div>
         <h1 id="menu-title"><span>Уголь</span> <small>и</small> <span>розы</span></h1>
         <div class="menu-city">Д О Н Б А С С</div>
-        <p class="menu-tagline">Построй город. Открой его историю.</p>
+        <p class="menu-tagline">Открой три места Донецка и собери три розы для открытки.</p>
         <button id="menu-play" type="button"><span aria-hidden="true">▶</span> Играть</button>
         <button id="menu-about" type="button" aria-expanded="false" aria-controls="menu-info">Об игре</button>
         <div id="menu-info" hidden>
-          <p>Добывай уголь, строй город и с пятью гидами открой 12 мест Донбасса. Собери любимые места на своей открытке!</p>
+          <p>Строй за уголь, решай задания гидов и получай розы. После прогулки по Донецку продолжай до 12 мест Донбасса.</p>
         </div>
       </div>
-      <div class="menu-bottom">12 МЕСТ · ОДИН ГОРОД · ТВОЯ ИСТОРИЯ</div>
+      <div class="menu-bottom">12 МЕСТ · ДОНБАСС В МИНИАТЮРЕ</div>
 
       <div class="menu-companion">
         <div id="rosa-greeting" aria-live="polite">Начнём с угля и железа? Так росла Юзовка.</div>
         <button id="menu-rosa-button" type="button" aria-label="Познакомиться со следующим гидом">
-          <img class="menu-rosa" src="assets/hughes.png" alt="Джон Юз" />
+          <span class="portrait-frame"><img class="menu-rosa" src="assets/people/hughes-curious.webp" alt="Джон Юз" /></span>
           <span class="rosa-name">Джон Юз <span aria-hidden="true">✦</span></span>
         </button>
       </div>
@@ -73,7 +73,7 @@
           <button id="album" hidden class="box" title="Открыть альбом">
             <svg viewBox="0 0 24 24">
               <path d="M4 3h7l2 2 2-2h6v17h-6l-2 2-2-2H4zM13 5v16M1 6v12" /></svg
-            ><span>Альбом</span><b id="count"></b>
+            ><div>Альбом <b id="count"></b></div>
           </button>
           <button
             id="sfx"
@@ -100,7 +100,12 @@
         </div>
       </section>
     </aside>
-    <button id="resultsButton" class="green" hidden>Итоги</button>
+    <div id="journey">
+      <section id="bouquet" class="box" aria-label="Три встречи в Донецке">
+        <strong id="rose-label" aria-live="polite"></strong>
+      </section>
+      <button id="resultsButton" class="green" hidden>Итоги</button>
+    </div>
     <button id="skip">Пропустить обучение</button>
     <div id="hint" class="hint" hidden></div>
     <div id="hint2" class="hint" hidden></div>
@@ -118,8 +123,8 @@
         <path stroke="white" d="M18 51h9"/>
       </svg>
     </div>
-    <div id="guide">
-      <img id="girl" alt="Гид Роза" src="assets/guide.png" />
+    <div id="guide" hidden>
+      <span class="portrait-frame"><img id="girl" alt="Гид Роза" src="assets/people/guide-happy.webp" /></span>
       <button id="snapshot" hidden><img alt="" /></button>
       <div id="speech" data-name="Роза" aria-live="polite" class="box"></div>
     </div>
@@ -137,12 +142,15 @@
     <script src="data.js"></script>
     <script src="assets/mines.js"></script>
     <script src="assets/slab.js"></script>
+    <script src="assets/terrain.js"></script>
     <script src="landscape.js"></script>
     <script src="world.js"></script>
     <script src="assets/audio.js"></script>
     <script src="sound.js"></script>
     <script src="effects.js"></script>
+    <script src="portraits.js"></script>
     <script src="tutorial.js"></script>
+    <script src="route.js"></script>
     <script src="game.js"></script>
     <script src="profile.js"></script>
     <script src="grading.js"></script>

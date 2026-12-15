@@ -66,7 +66,7 @@ const { chromium } = require('playwright'),
               .map((b) => b.id)
               .join(),
           ),
-          'fullscreen-toggle,dig,skip',
+          'fullscreen-toggle,dig,rose-park,rose-arena,rose-garden,skip',
         )
 
         await gesture(true)
@@ -87,8 +87,6 @@ const { chromium } = require('playwright'),
         await p.waitForTimeout(400)
         assert.equal(await ev(() => money), 0)
         await next()
-        await next()
-        await next()
         await gesture(true)
         await click('#dig')
         await ev(() => {
@@ -99,6 +97,14 @@ const { chromium } = require('playwright'),
         await tile(w === 1366 ? 7 : w === 390 ? 9 : 15)
         await gesture(true)
         await click('#action .green')
+        await p.waitForSelector('.challenge')
+        assert.match(await p.locator('.history').innerText(),/Джон Юз/)
+        await click('.challenge button')
+        assert.equal(await ev(()=>completedStops.size),0)
+        await click('.prev')
+        await click('.challenge button')
+        assert.equal(await ev(()=>completedStops.size),1)
+        await click('.challenge .green')
         await next()
         await gesture(true)
         await tile(8)
@@ -123,11 +129,11 @@ const { chromium } = require('playwright'),
         assert.equal(await ev(() => cells.get(2).mine), 2)
         assert.equal(await ev(() => $('shade').classList.contains('visible')), true)
         await next()
-        await next()
-        await next()
         await p.waitForTimeout(650)
 
         assert.equal(await ev(() => rate()), 13.2)
+        await tile(w === 1366 ? 7 : w === 390 ? 9 : 15)
+        await click('#action button:has-text("Фото и факт")')
         assert.equal(await ev(() => $('speech').dataset.name), 'Джон Юз')
         for (let visit = 0; visit < 2; visit++) {
           await p.click('#snapshot', { force: true })
@@ -197,7 +203,7 @@ const { chromium } = require('playwright'),
           assert.equal(await ev(() => $('count').textContent), i+'/12')
           const start = i < 2 ? 0 : i < 5 ? 2 : i < 8 ? 5 : 8
           const end = i < 2 ? 2 : i < 5 ? 5 : i < 8 ? 8 : 12
-          assert.equal(await ev(() => $('progress').textContent), 'Ещё ' + (end-i))
+          assert.equal(await ev(() => $('progress').textContent), 'Ещё ' + (end-i) + (end-i===1 ? ' место' : ' места'))
           assert.ok(Math.abs(await ev(() => parseFloat($('bar').style.width))-100*(i-start)/(end-start)) < .001)
           const id = await ev(() => island.find(id => available(id) && !cells.has(id)))
           await tile(id)
@@ -212,16 +218,19 @@ const { chromium } = require('playwright'),
           }
           if (i < 11) await click('#speech .close')
         }
-        assert.equal(await ev(() => $('resultsButton').hidden), true)
-        const total = await ev(() => fmt(manual + passive))
+        assert.equal(await ev(() => $('resultsButton').hidden), false)
+        const total = await ev(() => {
+          const number = row => Number(result[row][1].replace(/\s/g,''))
+          return fmt(number(2) + number(3))
+        })
         await next()
-        await p.waitForSelector('.results')
+        await p.waitForSelector('.results',{state:'attached'})
         assert.equal(await ev(() => result[0][1]), total)
         assert.equal(await ev(() => result[6][1]), 1)
         await click('#panel .close')
         await click('#speech .close')
         await click('#resultsButton')
-        await p.waitForSelector('.results')
+        await p.waitForSelector('.results',{state:'attached'})
         await click('#panel .close')
         await p.waitForFunction(() => $('rain').childElementCount === 1)
         await p.waitForTimeout(500)
@@ -241,7 +250,7 @@ const { chromium } = require('playwright'),
         await click('.grid button:first-child')
         assert.ok(await ev(() => panel.offsetWidth < innerWidth && panel.offsetHeight < innerHeight))
         assert.match(await ev(() => getComputedStyle(panel, '::backdrop').backdropFilter), /blur/)
-        assert.equal(await ev(() => panel.querySelector('.history').textContent), await ev(() => places[0].history))
+        assert.ok(await ev(() => panel.querySelector('.history').textContent.includes(places[0].history)))
         await click('.gallery button:has-text("К альбому")')
         await click('#panel > .green')
         assert.equal(await ev(() => result[6][1]), 1)
@@ -258,6 +267,9 @@ const { chromium } = require('playwright'),
         await click('#skip')
         assert.equal(await ev(() => step), 'free')
         assert.equal(await ev(() => money), 0)
+        await click('#rose-garden')
+        assert.match(await p.locator('#toast').innerText(),/Арена/)
+        assert.equal(await ev(() => completedStops.size), 0)
         assert.deepEqual(errors, [])
       }),
     )

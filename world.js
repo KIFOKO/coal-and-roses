@@ -109,46 +109,26 @@ function sprite(id, x, y, width) {
     width,
   )
 }
-function tree(x, y, k, active = false) {
-  c.save()
-  c.translate(x, y)
-  c.scale(k, k)
-  diamond(4, 0, 13, active ? '#61963b' : '#2d5442')
-  rect('#473c34', -2, -13, 5, 15)
-  rect('#785438', -2, -8, 2, 8)
-  for (let [a, b, r, col] of [
-    [0, -17, 13, active ? '#327438' : '#183f38'],
-    [-4, -23, 10, active ? '#327438' : '#183f38'],
-    [-2, -20, 11, active ? '#429738' : '#265743'],
-    [-4, -24, 8, active ? '#6cb833' : '#326b50'],
-    [-6, -27, 5, active ? '#a7dd43' : '#43805a'],
-    [6, -17, 5, active ? '#80cb38' : '#32684c'],
-    [-10, -16, 3, active ? '#84ce3f' : '#417756'],
-  ]) {
-    rect(col, a - r, b - r * 0.58, r * 2, r * 1.16)
-    rect(col, a - r * 0.6, b - r, 1.2 * r, r * 2)
+// Объёмный плюс в цветах кнопок. Рисуется в текстуре участка 324×260.
+function plotPlus(x, y) {
+  function layer(offset, reach, half, radius, color) {
+    c.fillStyle = color
+    c.beginPath()
+    c.roundRect(x - reach, y + offset - half, 2 * reach, 2 * half, radius)
+    c.roundRect(x - half, y + offset - reach, 2 * half, 2 * reach, radius)
+    c.fill()
   }
-  rect(active ? '#e2f57a' : '#59895e', -9, -30, 5, 3)
-  c.restore()
-}
-function starterTile(x, y, unit, paved) {
-  for (const [depth, color] of [
-    [0.31, '#293e34'],
-    [0.27, '#633f2c'],
-    [0.22, '#ac6037'],
-    [0.14, '#dc944a'],
-    [0.07, paved ? '#61606a' : '#528237'],
-    [0, paved ? '#afa9a4' : '#e5e996'],
-    [-0.025, paved ? '#afa9a4' : '#a7d955'],
-  ]) {
-    diamond(x, y + depth * unit, unit * (depth < 0 ? 0.96 : 1), color)
-  }
+  layer(5, 28, 12, 6, '#243449')
+  layer(0, 28, 12, 6, '#243449')
+  layer(4, 23, 7, 3, '#db953b')
+  layer(-1, 23, 7, 3, '#fff3bb')
+  layer(0, 22, 6, 3, '#ffbf38')
 }
 // Текстура каждой клетки постоянна при росте острова и смене масштаба.
-function tileImage(id) {
+function tileImage(id, clean = false) {
   const building = cells.get(id)
   const paved = building && (building.mine || !places[building.place].natural)
-  const surface = paved ? 'slab' : building ? 'natural' : 'plot'
+  const surface = paved ? 'slab' : building ? 'natural' : clean ? 'plain' : 'plot'
   const cached = tiles.get(id)
   if (cached && cached.surface === surface) return cached.image
   const image = document.createElement('canvas')
@@ -158,61 +138,34 @@ function tileImage(id) {
   const previous = c
   c = image.getContext('2d')
   const x = 162, y = 124, v = rich(id)
-  let seed = 92 + id * 139
-  const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647
-  starterTile(x, y, unit, paved)
+  // У плитки с мощением срезаем травинки за дальним краем бордюра.
   if (paved) {
-    if (slab.naturalWidth) c.drawImage(slab, x-unit, y-unit/2-5, unit*2, unit)
-  } else {
-    meadow(x, y, unit, v && !building, !building, rand)
+    c.beginPath()
+    c.moveTo(x-unit,y)
+    c.lineTo(x,y-unit/2)
+    c.lineTo(x+unit,y)
+    c.lineTo(x+unit,image.height)
+    c.lineTo(x-unit,image.height)
+    c.clip()
+  }
+  grassTile(c,x,y,unit,v && !building && !clean)
+  if (paved && slab.naturalWidth) {
+    c.drawImage(slab, x-unit, y-unit/2, unit*2, unit)
+  } else if (!building) {
+    plant(c,id%6,x-66,y+19,56)
+    plant(c,9+id%3,x+69,y+20,36)
+    plant(c,6+id%3,x+43,y+30,22)
+    if (v && !clean) {
+      for (const [u,w,s] of [[-.12,-.07,.17],[0,-.08,.24],[.12,-.07,.15]])
+        sprite(14, x + u*unit, y + w*unit, s*unit)
+    }
+    if (!clean) plotPlus(x, y - (v ? 9 : 2))
   }
   c = previous
   tiles.set(id, {surface, image})
   return image
 }
-function meadow(x, y, unit, v, vacant, rand) {
-  if (v) {
-    diamond(x, y, unit * 0.87, '#59865d')
-    diamond(x, y, unit * 0.83, '#75c993')
-  }
-  for (let f = 0; f < 125; f++) {
-    let a = (rand() - 0.5) * 0.81,
-      b = (rand() - 0.5) * 0.81
-    let X = x + (a - b) * unit,
-      Y = y + ((a + b) * unit) / 2,
-      p = Math.max(1, unit / 55)
-    rect(
-      v
-        ? f % 2
-          ? '#4eaf86'
-          : '#94db90'
-        : ['#88c841', '#bce759', '#99cd3b', '#cae961'][f % 4],
-      X,
-      Y,
-      2 * p,
-      p,
-    )
-    if (f % 9 === 1) {
-      rect('#569739', X, Y, p, p * 2)
-      rect(['#fff9c9', '#ff9040', '#fff271'][f % 3], X, Y, p * 1.6, p * 1.6)
-    }
-  }
-  if (!vacant) return
-  // Даже у самых крупных крон остаётся просвет до бордюра и значка.
-  for (const side of [-1,1]) {
-    const k = rand()
-    if (k > .17) tree(x + side*unit*(.39+k*.07), y + unit*.105, unit*(.005+k*.003), true)
-  }
-  if (v) {
-    for (const [u,w,s] of [[-.12,-.07,.17],[0,-.08,.24],[.12,-.07,.15]])
-      sprite(14, x + u*unit, y + w*unit, s*unit)
-  }
-  for (const [reach,half,color] of [[26,10,'#121522'],[21,5,'#fff']]) {
-    rect(color,x-reach,y-half,reach*2,half*2)
-    rect(color,x-half,y-reach,half*2,reach*2)
-  }
-}
-function terrain(t) {
+function terrain(t, clean = false) {
   const row = id => id % 7 + Math.floor(id / 7)
   const ids = island.slice(0, landCount()).sort((a,b) => row(a) - row(b))
   for (const id of ids) {
@@ -222,7 +175,7 @@ function terrain(t) {
     const lift = (1-p)**3 * .58 - Math.sin(Math.PI*p) * .075
     const scale = unit * (1 - .25 * (1-p)**2)
     c.globalAlpha = Math.min(1, p * 1.8)
-    c.drawImage(tileImage(id), x - scale*162/160, y + lift*unit - scale*124/160,
+    c.drawImage(tileImage(id, clean), x - scale*162/160, y + lift*unit - scale*124/160,
       scale*324/160, scale*260/160)
     if (p < 1) {
       c.globalAlpha = .5 * Math.sin(Math.PI*p)
@@ -321,20 +274,36 @@ function traffic(t) {
     c.restore()
   }
 }
-// Точка опоры в долях кадра спрайта, отсчёт от левого верхнего угла.
-// Центр основания разный у плоских мест, башен и шахт.
-const anchors = {
-  mine1: [.5,.82], mine2: [.5,.81], mine3: [.5,.81],
-  park: [.5,.745], arena: [.5,.77], garden: [.5,.79],
-  plaza: [.5,.835], tower: [.5,.927], dahl: [.5,.772],
-  statues: [.5,.772], derkul: [.5,.773], lakes: [.5,.753],
-  chalk: [.5,.8], artem: [.5,.923], lavra: [.5,.806],
+// Для каждого спрайта задаём центр основания в долях кадра и размер
+// кадра в долях ширины тайла. Прозрачные поля у объектов разные.
+const buildingFrames = {
+  mine1:  { x: .5,  y: .8,   scale: .58 },
+  mine2:  { x: .46, y: .78,  scale: .61 },
+  mine3:  { x: .54, y: .78,  scale: .63 },
+  park:   { x: .5,  y: .72,  scale: .49 },
+  arena:  { x: .5,  y: .77,  scale: .665 },
+  garden: { x: .5,  y: .79,  scale: .78 },
+  plaza:  { x: .5,  y: .80,  scale: .72 },
+  tower:  { x: .5,  y: .90,  scale: .58 },
+  dahl:   { x: .5,  y: .772, scale: .55 },
+  statues: { x: .5,  y: .71,  scale: .51 },
+  derkul: { x: .5,  y: .773, scale: .69 },
+  lakes:  { x: .5,  y: .753, scale: .76 },
+  chalk:  { x: .5,  y: .8,   scale: .69 },
+  artem:  { x: .5,  y: .9,   scale: .62 },
+  lavra:  { x: .5,  y: .806, scale: .66 },
+}
+function buildingKey(b) {
+  return b.mine ? 'mine'+b.mine : places[b.place].slug
+}
+function buildingWidth(b) {
+  return 2 * unit * buildingFrames[buildingKey(b)].scale
 }
 const silhouettes = new Map()
-function building(b, x, y, w) {
-  const key = b.mine ? 'mine'+b.mine : places[b.place].slug
-  const [ax,ay] = anchors[key]
-  const image = b.mine === 1 ? mineSprites[0] : b.mine === 3 ? mineSprites[1] : sheet
+function building(b, x, y, w = buildingWidth(b)) {
+  const key = buildingKey(b)
+  const { x: ax, y: ay } = buildingFrames[key]
+  const image = b.mine ? mineSprites[b.mine - 1] : sheet
   if (!image.naturalWidth) return
   const art = b.mine ? 0 : places[b.place].art
   const side = sheet.width / 4
@@ -396,7 +365,7 @@ function birds(time) {
 let sceneTime = 0, groundKey
 function draw(t) {
   requestAnimationFrame(draw)
-  if (t - lastFrame < 39 || !sheet.naturalWidth) return
+  if (t - lastFrame < 39) return
   // Освобождаем место под рассказ гида. При выборе клетки камера неподвижна.
   if (selected === null) {
     const target = $('snapshot').hidden ? mapCenter : storyCenter
@@ -439,14 +408,15 @@ function draw(t) {
       if (step !== 'free' && allowed(id)) {
         const radius = unit * (0.85 + 0.04 * Math.sin(sceneTime / 230))
         diamond(x, y, radius, '#fff49999')
-        label(x, y - unit * (b ? 1 : 0.55) + Math.sin(sceneTime / 230) * 5, '▼')
+        const offset = b ? buildingWidth(b) * buildingFrames[buildingKey(b)].y + 12 : unit * .55
+        label(x, y - offset + Math.sin(sceneTime / 230) * 5, '▼')
       }
       if (id === hover || id === selected) {
         diamond(x, y, unit * 0.9, '#fffaba99')
         diamond(x, y, unit * 0.84, '#ffb12255')
         if (choice && !b) {
           c.globalAlpha = 0.65
-          building(choice, x, y - .025*unit, unit)
+          building(choice, x, y - .025*unit)
           c.globalAlpha = 1
         }
       }
@@ -454,7 +424,7 @@ function draw(t) {
         if (rich(id)) label(x, y + unit * 0.29, '×2')
         continue
       }
-      let w = unit * (b.mine ? 0.91 + b.mine * 0.064 : 1.04)
+      let w = buildingWidth(b)
       if (lastBuild === id && t - builtAt < 450)
         w *=
           Math.max(0.01, Math.min(1, (t - builtAt) / 230)) +
@@ -477,11 +447,12 @@ function draw(t) {
         if (b.mine !== 2) continue
         let a = sceneTime / 370
         c.save()
-        c.translate(x + w * 0.02, y - .025*unit - w * .67)
+        const { x: ax, y: ay } = buildingFrames.mine2
+        c.translate(x + w * (.49 - ax), y - .025*unit + w * (.2 - ay))
         c.rotate(a)
         for (let m = 0; m < 3; m++) {
           c.rotate(Math.PI / 3)
-          rect('#ffbb48', -0.072 * w, -1, 0.144 * w, 2)
+          rect('#ffbb48', -0.04 * w, -1, 0.08 * w, 2)
         }
         c.restore()
       }
@@ -489,9 +460,10 @@ function draw(t) {
   for (const [x,y,text] of mineLabels) label(x,y,text,'#ffdc54',9)
   drawBloom(t)
 }
-sheet.onload = () => {
+document.addEventListener('DOMContentLoaded', async () => {
+  sheet.src = SHEET_URL
+  await Promise.all([sheet.decode(), terrainSheet.decode(), ...mineSprites.map(image => image.decode())])
   resize()
   requestAnimationFrame(draw)
-}
-document.addEventListener('DOMContentLoaded', () => { sheet.src = SHEET_URL })
+})
 window.addEventListener('resize', resize)

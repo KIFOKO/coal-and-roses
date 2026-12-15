@@ -93,6 +93,11 @@ function simulate() {
       }
     }
     assert.equal(landCount() - cells.size, 3)
+    const economy = [rate(),power(),money,landCount(),tier()]
+    for (const slug of route) completedStops.add(slug)
+    assert.ok(routeDone())
+    assert.deepEqual([rate(),power(),money,landCount(),tier()],economy)
+    completedStops.clear()
     assert.ok(time >= 300 && time <= 600)
     console.log(
       cps + ' кликов/с после первой шахты, ' + Math.round(time) + ' с',

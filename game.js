@@ -78,11 +78,12 @@ function update() {
     '+' + rate().toFixed(1).replace(/\.0$/, '').replace('.', ',') + ' / сек'
   $('power').textContent = '+' + power()
   $('tool').textContent = tools[t]
+  syncRoses()
   $('count').textContent = n + '/12'
   if (!flight && !$('xp').hidden) {
     $('level').textContent = t + 1
     $('progress').textContent =
-      t === 4 ? 'Макс.' : 'Ещё ' + (thresholds[t + 1] - n)
+      t === 4 ? 'Макс.' : 'Ещё ' + (thresholds[t + 1] - n) + (thresholds[t + 1] - n === 1 ? ' место' : ' места')
     $('bar').style.width = progressWidth() + '%'
   }
 }
@@ -134,14 +135,15 @@ function closeBtn(parent, fn) {
   parent.append(b)
 }
 function hideGuide() {
+  leavePortrait($('girl'))
   $('snapshot').hidden = true
   $('guide').hidden = true
   $('help').hidden = false
 }
-function setNarrator(inCity) {
+function setNarrator(inCity, mood) {
   const [name, role, portrait] = inCity ? narrators[tier()] : ['Роза', '', 'guide']
-  $('girl').src = 'assets/' + portrait + '.png'
-  $('girl').alt = name
+  showPortrait($('girl'), portrait, name, mood, $('intro') ? 900 : 0)
+  $('guide').hidden = false
   $('speech').dataset.name = name
   $('guide').classList.toggle('historical', inCity)
   if (role) {
@@ -150,24 +152,8 @@ function setNarrator(inCity) {
     $('speech').prepend(bio)
   }
 }
-function say(html, id = null) {
-  const s = $('speech')
-  $('snapshot').hidden = true
-  $('guide').dataset.mood =
-    id === null
-      ? 'hi'
-      : found.size === 12
-        ? 'win'
-        : hearts.has(id)
-          ? 'heart'
-          : 'new'
-  s.innerHTML = html
-  setNarrator(true)
-  closeBtn(s, hideGuide)
-  $('guide').hidden = false
-  $('help').hidden = true
-}
 function modal(title) {
+  panel.scrollTop = 0
   panel.classList.remove('gallery')
   panel.onkeydown = null
   panel.innerHTML = '<h2>' + title + '</h2>'
@@ -182,9 +168,13 @@ panel.onclick = (e) => {
 }
 function story(id) {
   const p = places[id]
-  say('<h2>' + p.name + '</h2><p></p>', id)
-  $('speech').querySelector('p').textContent = rosa.stories[p.name]
   const s = $('speech')
+  s.innerHTML = '<h2>' + p.name + '</h2><p></p>'
+  s.querySelector('p').textContent = rosa.stories[p.name]
+  const mood = () => hearts.has(id) ? 'happy' : storyMoods[p.name]
+  setNarrator(true, mood())
+  closeBtn(s, hideGuide)
+  $('help').hidden = true
   const snapshot = $('snapshot')
   snapshot.hidden = false
   snapshot.firstElementChild.src = 'assets/' + p.photo + '.jpg'
@@ -195,21 +185,25 @@ function story(id) {
     refresh()
     play('open')
   })
+  let quest
   function refresh() {
-    $('guide').dataset.mood = hearts.has(id)
-      ? 'heart'
-      : found.size === 12
-        ? 'win'
-        : 'new'
+    if (completedStops.has(p.slug)) quest?.remove()
+    const girl = $('girl')
+    showPortrait(girl, girl.dataset.person, girl.alt, mood())
     fav.textContent = hearts.has(id) ? '♥ В избранном' : '♡ В избранное'
   }
   refresh()
   s.append(fav)
+  if (tasks[p.slug] && !completedStops.has(p.slug)) {
+    quest = button('Выполнить задание', () => gallery(p, false, refresh), 'green')
+    s.append(quest)
+  }
   if (found.size === 12) s.append(button('Итоги и открытка', finish, 'green'))
 }
 function gallery(p, fromAlbum = false, onChange) {
   const id = places.indexOf(p)
-  modal(p.name)
+  const task = tasks[p.slug]
+  modal(p.name + ' · ' + p.city + (task ? ' · ' + task.theme : ''))
   panel.classList.add('gallery')
   const photo = document.createElement('img')
   photo.className = 'photo'
@@ -258,7 +252,11 @@ function gallery(p, fromAlbum = false, onChange) {
   refresh()
   controls.append(favorite)
   if (fromAlbum) controls.append(button('К альбому', () => collection(false)))
-  panel.append(stage, history, count, controls)
+  if (task) {
+    history.textContent = narrators[tier()][0] + ' · ' + rosa.stories[p.name] + ' ' + p.history
+    const quiz = challenge(p, () => files[index], controls, onChange || (() => {}))
+    panel.append(stage, history, quiz, count, controls)
+  } else panel.append(stage, history, count, controls)
   panel.querySelector('.close').focus()
   panel.onkeydown = (e) => {
     if (e.key === 'ArrowLeft') slide(-1)
@@ -423,12 +421,8 @@ function checkVictory() {
   if (found.size !== places.length || won) return
   won = true
   result = statistics()
-  guide('postcard', 'album', () => {
-    guide('free')
-    story(places.length - 1)
-    $('resultsButton').hidden = false
-    finish()
-  })
+  story(places.length - 1)
+  $('resultsButton').hidden = false
   confetti()
 }
 function inspect(id) {
@@ -546,7 +540,7 @@ function collection(shop) {
   }
   modal(
     shop
-      ? 'Выбери место · ' + fmt(prices[found.size]) + ' угля'
+      ? 'Следующая остановка · ' + places[found.size].name + ' · ' + fmt(prices[found.size]) + ' угля'
       : 'Альбом · ' + found.size + ' из 12',
   )
   panel.insertAdjacentHTML(
@@ -554,9 +548,10 @@ function collection(shop) {
     '<p>' +
       (shop
         ? 'Каждое новое место даёт +10% к базовой добыче и приближает расширение города.'
-        : 'Открывай места и отмечай любимые сердечком для открытки.') +
+        : 'Строй на свободных участках. За задания получай розы, сердечком отмечай любимые места.') +
       '</p>',
   )
+  if (!shop) routePanel()
   const grid = document.createElement('div')
   grid.className = 'grid'
   panel.append(grid)
@@ -566,15 +561,14 @@ function collection(shop) {
       art(p.art) +
         '<span>' +
         (hearts.has(id) ? '♥ ' : open ? '✓ ' : '') +
-        p.name +
-        '</span>',
+        p.name + '<small>' + (open ? 'Смотреть' : id === found.size ?
+          (shop ? 'Построить' : 'Нужно ' + fmt(prices[id]) + ' угля') : 'После «' + places[id-1].name + '»') + '</small></span>',
       () => {
-        panel.close()
         if (open) {
           cancel()
           hideGuide()
           gallery(p, true)
-        } else pick({ place: id })
+        } else { panel.close(); pick({ place: id }) }
       },
       open ? 'green' : shop && id === found.size ? 'nextPlace' : 'lock',
     )
@@ -599,71 +593,80 @@ function statistics() {
 }
 $('resultsButton').onclick = finish
 function finish() {
-  modal('Донбасс собран!')
+  modal(routeDone() ? 'Путешествие завершено!' : 'Коллекция собрана!')
+  panel.insertAdjacentHTML('beforeend', '<p>12 мест · ' + roseCount() + '</p>')
+  panel.append(button('Сохранить PNG', () => postcard(false), 'green'),
+    button('Альбом', () => collection(false)), button('В город', () => panel.close()))
+  if (!routeDone()) panel.append(button('Закончить прогулку по Донецку', () => gallery(places[nextStop()], true)))
+  else panel.append(button('Открытка Донецка', chapter))
+  const list = document.createElement('p')
+  list.textContent = places.map((p,id) => (hearts.has(id) ? '♥ ' : '') + p.name + ' (' + p.city + ')').join(' · ')
+  panel.append(list)
+  const details = document.createElement('details')
+  details.innerHTML = '<summary>Как рос город</summary>'
   const stats = document.createElement('dl')
   stats.className = 'results'
   for (const [label, value] of result) {
     stats.insertAdjacentHTML('beforeend', '<div><dt>' + label + '</dt><dd>' + value + '</dd></div>')
   }
-  panel.append(stats)
-  const names = [...hearts].map((i) => places[i].name)
-  panel.insertAdjacentHTML(
-    'beforeend',
-    '<p>12 из 12 мест · Уровень 5</p><p>' +
-      (names.length
-        ? '♥ ' + names.join(' · ')
-        : 'Отметь любимые места в альбоме или сохрани весь город.') +
-      '</p>',
-  )
-  panel.append(
-    button('Сохранить PNG', postcard, 'green'),
-    button('Альбом', () => collection(false)),
-    button('В город', () => panel.close()),
-  )
+  details.append(stats)
+  panel.append(details)
+  if (simulatedSeconds) panel.insertAdjacentHTML('beforeend','<p>Перемотка · время и добыча смоделированы</p>')
 }
-function postcard() {
+
+function cardData(short) {
+  const ids = short ? routeIds : [...(hearts.size ? hearts : found)]
+  return {
+    title: short ? 'Три встречи в Донецке' : 'Мой Донбасс',
+    subtitle: short ? 'Ремесло · Спорт · Природа' : hearts.size ? 'Мои любимые места' : 'Моя коллекция',
+    stops: ids.map(id => ({...places[id], liked: hearts.has(id)})),
+    roses: roseCount(), stats: short ? null : result,
+  }
+}
+function postcard(short) {
+  const card = cardData(short)
   const pic = document.createElement('canvas')
+  const footer = 1010 + 74 * Math.ceil(card.stops.length / 3)
   pic.width = 1300
-  pic.height = 1330
+  pic.height = footer + (card.stats ? 282 : 0)
   const g = pic.getContext('2d')
-  drawCityPhoto(g)
   g.fillStyle = '#fff3d4'
-  g.fillRect(0, 790, 1300, 540)
+  g.fillRect(0,0,pic.width,pic.height)
+  g.save()
+  g.translate(0,110)
+  drawCityPhoto(g)
+  g.restore()
   g.fillStyle = '#20334b'
   g.textAlign = 'center'
-  g.font = '46px Russo'
-  g.strokeStyle = '#fff5d5'
-  g.lineWidth = 7
-  g.strokeText('Мой Донбасс  •  Уголь и розы', 650, 64)
-  g.fillText('Мой Донбасс  •  Уголь и розы', 650, 64)
-  g.font = '28px Russo'
-  g.fillText(hearts.size ? 'Мои любимые места' : 'Моя коллекция', 650, 837)
-  g.font = '23px Russo'
-  ;[...(hearts.size ? hearts : found)].forEach((id, i) =>
-    g.fillText(
-      places[id].name,
-      650 +
-        430 *
-          ((i % 3) -
-            (Math.min(3, (hearts.size || 12) - 3 * Math.floor(i / 3)) - 1) /
-              2),
-      882 + 40 * Math.floor(i / 3),
-      410,
-    ),
-  )
-  g.fillStyle = '#20334b'
-  g.fillRect(0, 1040, 1300, 290)
-  result.forEach(([label, value], i) => {
-    const x = 56 + (i % 2) * 640
-    const y = 1090 + Math.floor(i / 2) * 50
-    g.fillStyle = i < 2 ? '#ffda72' : '#fff3d4'
-    g.textAlign = 'left'
-    g.fillText(label, x, y)
-    g.textAlign = 'right'
-    g.fillText(value, x + 550, y)
+  g.font = '44px Russo'
+  g.fillText(card.title + ' · Уголь и розы',650,72)
+  g.font = '30px Russo'
+  g.fillText(card.subtitle + '    /    ' + card.roses,650,958)
+  card.stops.forEach((p,i) => {
+    const row = Math.floor(i/3)
+    const count = Math.min(3,card.stops.length-row*3)
+    const x = 650 + (i%3-(count-1)/2)*425
+    g.fillStyle = p.liked ? '#a93748' : '#20334b'
+    g.font = '24px Russo'
+    g.fillText((p.liked ? '♥ ' : '') + p.name,x,1010+row*74,405)
+    g.font = '21px Russo'
+    g.fillText(p.city,x,1040+row*74)
   })
+  if (card.stats) {
+    g.fillStyle = '#20334b'
+    g.fillRect(0,footer,1300,282)
+    card.stats.forEach(([label,value],i) => {
+      const x = 56 + (i%2)*640, y = footer+44+Math.floor(i/2)*45
+      g.fillStyle = '#fff3d4'
+      g.textAlign = 'left'
+      g.fillText(label,x,y)
+      g.textAlign = 'right'
+      g.fillText(value,x+550,y)
+    })
+    if (simulatedSeconds) g.fillText('Перемотка · время и добыча смоделированы',1246,footer+265)
+  }
   const link = document.createElement('a')
-  link.download = 'Мой Донбасс.png'
+  link.download = card.title + '.png'
   link.href = pic.toDataURL()
   link.click()
 }
@@ -681,7 +684,7 @@ $('help').onclick = () => {
   modal('Как собрать Донбасс')
   panel.insertAdjacentHTML(
     'beforeend',
-    '<p>Нажимай на уголь для добычи. Выбери пустой участок, чтобы построить шахту или открыть «Места». Шахты работают сами, а на жилах ×2 приносят вдвое больше. Нажми на шахту для улучшения до трёх звёзд.</p><p>Места открываются по порядку. После 2, 5, 8 и 12 открытий растут карта, сила клика и лимит шахт. Перенос бесплатный.</p><p>Выбери «Фото и факт» в меню здания, чтобы увидеть фото и добавить место в избранное. Собери 12 мест и скачай открытку из альбома.</p><p>Это миниатюра с архивными снимками. При перезагрузке игра начнётся заново.</p>',
+    '<p>Открой парк, арену и сад. Нажми на тёмную розу внизу карты, чтобы узнать, что делать дальше. Реши задания в альбоме и собери три розы для открытки Донецка. Сердечки отмечают любимые места. Звук, улицу и музыку можно выключить отдельно.</p><p>Нажимай на уголь для добычи. Выбери пустой участок, чтобы построить шахту или открыть «Места». Шахты работают сами, а на жилах ×2 приносят вдвое больше. Нажми на шахту для улучшения до трёх звёзд.</p><p>Места открываются по порядку. После 2, 5, 8 и 12 открытий растут карта, сила клика и лимит шахт. Перенос бесплатный.</p><p>Выбери «Фото и факт» в меню здания, чтобы увидеть фото и добавить место в избранное. Собери 12 мест и скачай открытку из альбома.</p><p>Это миниатюра с архивными снимками. При перезагрузке игра начнётся заново.</p>',
   )
   panel.append(button('Продолжить', () => panel.close(), 'green'))
 }

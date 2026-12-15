@@ -62,7 +62,7 @@ const places = [
 ].map(({ name, slug, history }, id) => ({
   name,
   slug,
-  natural: slug === 'lakes' || slug === 'chalk',
+  natural: ['park', 'statues', 'artem', 'lakes', 'chalk'].includes(slug),
   history,
   art: id + 1,
   photo: slug + '-1',
@@ -137,3 +137,34 @@ function minePrice() {
 function upgradePrice(b) {
   return [0, 40, 120][b.mine] * b.order
 }
+
+// Уголь открывает места, розы отмечают решённые задания.
+const route = ['park', 'arena', 'garden']
+const completedStops = new Set()
+const tasks = {
+  park: {
+    theme: 'Ремесло', question: 'На каком фото кованая скамейка?',
+    answer: 'park-3', hint: 'Ищи предмет со спинкой, на который можно присесть.',
+    clue: 'Перелистни до третьего снимка.',
+    fact: 'Кузнецы оставляли свои работы Донецку в подарок.',
+  },
+  arena: {
+    theme: 'Спорт', question: 'Как определили победителя после 120 минут без голов?',
+    options: { kicks: 'По пенальти', replay: 'Переиграли матч', draw: 'Бросили жребий' },
+    answer: 'kicks', hint: 'Матч решили ударами с одиннадцати метров.',
+    clue: 'Выбери серию пенальти.',
+    fact: 'В полуфинале Евро-2012 в Донецке Испания обыграла Португалию по пенальти.',
+  },
+  garden: {
+    theme: 'Природа', question: 'Какому ландшафту посвятили коллекцию, о которой рассказал гид?',
+    options: { steppe: 'Степи', tundra: 'Тундре', taiga: 'Тайге' },
+    answer: 'steppe', hint: 'Вспомни травы открытых равнин.',
+    clue: 'Посмотри на первое слово в названии «Степи Украины».',
+    fact: 'В саду изучали степные растения и то, как в Донбассе приживаются растения из других краёв.',
+  },
+}
+const routeIds = route.map(slug => places.findIndex(p => p.slug === slug))
+const routeDone = () => route.every(slug => completedStops.has(slug))
+const cities = ['Донецк','Донецк','Донецк','Донецк','Мариуполь','Луганск',
+  'Луганск','Даниловка','Славянск','Белокузьминовка','Святогорск','Святогорск']
+places.forEach((place, i) => { place.city = cities[i] })

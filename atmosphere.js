@@ -41,6 +41,9 @@
     'Какие краски понадобятся для меловых скал?',
     'Собери 12 мест и сохрани город на открытке!',
   ]
+  const expressions = ['curious', 'neutral', 'curious', 'surprised', 'happy']
+  const menuImage = portrait.querySelector('img')
+  showPortrait(menuImage, narrators[0][2], narrators[0][0], expressions[0])
   let phrase = 0
   function sparkle(rect, parent) {
     if (motion.matches) return
@@ -55,8 +58,7 @@
   portrait.addEventListener('click', () => {
     phrase=(phrase+1)%greetings.length
     const [name,,slug] = narrators[phrase]
-    portrait.querySelector('img').src = 'assets/'+slug+'.png'
-    portrait.querySelector('img').alt = name
+    showPortrait(menuImage, slug, name, expressions[phrase])
     portrait.querySelector('.rosa-name').firstChild.textContent = name+' '
     document.getElementById('rosa-greeting').textContent=greetings[phrase]
     sparkle(portrait.getBoundingClientRect(),menu)

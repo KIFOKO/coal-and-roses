@@ -40,7 +40,7 @@ const { pathToFileURL } = require('node:url')
         }
         await p.waitForTimeout(1400)
       }
-      assert.equal(await p.evaluate(()=>step),'postcard')
+      assert.ok(await p.evaluate(()=>step==='free' && !completedStops.size && won && simulatedSeconds>0))
       await p.click('#speech .green')
       await p.click('#panel .close')
       await p.click('#speech .close')
@@ -48,7 +48,7 @@ const { pathToFileURL } = require('node:url')
       await p.waitForFunction(()=>groundKey && cx===mapCenter)
       assert.ok(await p.evaluate(()=>{
         const button = $('resultsButton')
-        const r = button.getBoundingClientRect()
+        const r = $('journey').getBoundingClientRect()
         const animations = button.getAnimations({subtree:true})
         const hop = animations.find(a=>a.animationName==='resultsHop')
         const shine = animations.find(a=>a.animationName==='resultsShine')
@@ -70,7 +70,7 @@ const { pathToFileURL } = require('node:url')
       await p.mouse.click(...await p.evaluate(()=>coords(island.find(id=>available(id)&&!cells.has(id)))))
       assert.equal(await p.locator('#action button:disabled').textContent(),'В разработке')
       await p.click('#action button:has-text("Итоги")')
-      await p.waitForSelector('.results')
+      await p.waitForSelector('.results',{state:'attached'})
       assert.ok(await p.evaluate(()=>[...cells].every(([id,b])=>
         tiles.get(id).surface === ((!b.mine && places[b.place].natural) ? 'natural' : 'slab'))))
       assert.ok(await p.evaluate(()=>[0,3,5].every(kind=>{
