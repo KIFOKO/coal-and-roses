@@ -410,6 +410,7 @@ function build(id) {
         () => {
           guide('free')
           story(b.place)
+          $('resultsButton').hidden = false
           finish()
         },
       )
@@ -581,6 +582,7 @@ function statistics() {
     ['Переносов', moves], ['Доход в секунду', rate().toLocaleString('ru-RU')],
   ]
 }
+$('resultsButton').onclick = finish
 function finish() {
   modal('Донецк собран!')
   const stats = document.createElement('dl')

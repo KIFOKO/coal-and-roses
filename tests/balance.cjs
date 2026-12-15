@@ -15,7 +15,9 @@ function simulate() {
       for (let j = 0; j < n + k; j++)
         cells.set(island[j], j < k ? { mine: 1 } : { place: j - k })
       const land = ids.filter(available)
-      assert.ok([3, 4].includes(land.length - cells.size))
+      const free = land.length - cells.size
+      assert.ok(free >= 1 && free <= 4)
+      assert.equal(free === 1, n === 12 && k === 6)
       assert.ok(land.every(id => id % 7 < size() && Math.floor(id / 7) < size()))
       assert.ok([...cells.keys()].every(available))
       assert.ok(veins.slice(0, tier() + 1).every(available))
@@ -69,7 +71,7 @@ function simulate() {
         assert.equal(rate(), 4.4)
       }
     }
-    assert.equal(landCount() - cells.size, 4)
+    assert.equal(landCount() - cells.size, 3)
     assert.ok(time >= 300 && time <= 600)
     console.log(
       cps + ' кликов/с после первой шахты, ' + Math.round(time) + ' с',

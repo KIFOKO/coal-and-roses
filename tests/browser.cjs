@@ -202,6 +202,7 @@ const { chromium } = require('playwright'),
           if (i === 1) await next()
           if (i < 11) await click('#speech .close')
         }
+        assert.equal(await ev(() => $('resultsButton').hidden), true)
         const total = await ev(() => fmt(manual + passive))
         await next()
         await p.waitForSelector('.results')
@@ -209,6 +210,12 @@ const { chromium } = require('playwright'),
         assert.equal(await ev(() => result[6][1]), 1)
         await click('#panel .close')
         await click('#speech .close')
+        await click('#resultsButton')
+        await p.waitForSelector('.results')
+        await click('#panel .close')
+        await p.waitForFunction(() => $('rain').childElementCount === 1)
+        await p.waitForTimeout(500)
+        assert.equal(await ev(() => $('rain').childElementCount), 1)
         for (let i=1;i<6;i++) {
           const id = await ev(() => island.find(id => available(id) && !cells.has(id)))
           await tile(id)
@@ -216,7 +223,8 @@ const { chromium } = require('playwright'),
           assert.equal(await ev(() => mines()), i + 1)
           await p.waitForTimeout(800)
         }
-        assert.equal(await ev(() => landCount() - cells.size),4)
+        assert.equal(await ev(() => landCount() - cells.size), 1)
+        await p.waitForFunction(() => $('rain').childElementCount >= 16)
         assert.equal(await ev(() => $('progress').textContent), 'Макс.')
         assert.equal(await ev(() => $('count').textContent), '12/12')
         await click('#album')

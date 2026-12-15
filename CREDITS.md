@@ -87,3 +87,4 @@
 - [Кинотеатр имени Шевченко в перечне памятников архитектуры](https://mincult-dnr.ru/sites/default/files/spisok_pamyatnikov_arhitektury_dnr.pdf)
 
 Использованы исходные игровые спрайты.
+

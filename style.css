@@ -1288,3 +1288,36 @@ nav {
   .results dt { font-size: 13px }
   .results dd { font-size: 16px }
 }
+
+#resultsButton {
+  position: absolute;
+  bottom: clamp(12px, 5vh, 60px);
+  width: 70%;
+  color: var(--ink);
+  animation: resultsHop 3s ease-in-out infinite;
+}
+@keyframes resultsHop {
+  0%, 24%, 100% { translate: 0 0; rotate: 0deg }
+  7% { translate: 0 -7px; rotate: -3deg }
+  13% { translate: 0 0; rotate: 0deg }
+  18% { translate: 0 -3px; rotate: 2deg }
+}
+#resultsButton:is(:hover, :focus-visible) { animation: none }
+@media (max-width:820px) and (min-height:511px) {
+  #digbox:has(#resultsButton:not([hidden])) #tool { translate: 0 -25px }
+  #resultsButton {
+    right: 2%;
+    bottom: 9px;
+    width: 28%;
+    padding: 6px 0;
+    font-size: 14px;
+  }
+}
+@media (min-width:821px) and (max-height:480px) {
+  #resultsButton { bottom: 10px; padding: 5px 0 }
+  #digbox:has(#resultsButton:not([hidden])) #tool {
+    translate: 0 calc(50% + var(--diameter) / 2 + 23px);
+    padding: 3px 8px;
+    font-size: 13px;
+  }
+}

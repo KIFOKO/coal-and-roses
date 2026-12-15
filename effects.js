@@ -41,29 +41,28 @@ function burst() {
     )
   }
 }
-let drops = 0
+// Число одновременно падающих угольков зависит от количества шахт.
+const rainDensity = [0, 1, 3, 6, 11, 18, 28]
 setInterval(() => {
-  if (paused || reducedMotion.matches || !rate() || document.hidden) return
-  drops += Math.min(10, 1 + Math.sqrt(rate())) * 0.1
-  while (drops >= 1) {
-    drops--
-    const rain = $('rain')
-    const diameter = Math.round((mobile() ? 26 : 34) + Math.random() * 18)
-    const x = Math.random() * (rain.clientWidth - diameter)
-    const drop = particle(
-      rain,
-      x,
-      -diameter,
-      'chip',
-      [
-        { transform: 'rotate(0)' },
-        { transform: `translateY(${rain.clientHeight + diameter}px) rotate(300deg)` },
-      ],
-      Math.max(900, rain.clientHeight * 3) + Math.random() * 650,
-    )
-    drop.style.width = drop.style.height = diameter + 'px'
-  }
-}, 100)
+  if (paused || reducedMotion.matches || document.hidden) return
+  const rain = $('rain')
+  const limit = rainDensity[mines()]
+  if (rain.childElementCount >= limit) return
+  const diameter = Math.round((mobile() ? 26 : 34) + Math.random() * 18)
+  const x = Math.random() * (rain.clientWidth - diameter)
+  const drop = particle(
+    rain,
+    x,
+    -diameter,
+    'chip',
+    [
+      { transform: 'rotate(0)' },
+      { transform: `translateY(${rain.clientHeight + diameter}px) rotate(300deg)` },
+    ],
+    Math.max(900, rain.clientHeight * 3) + Math.random() * 650,
+  )
+  drop.style.width = drop.style.height = diameter + 'px'
+}, 50)
 
 function shortage(id, amount) {
   const [x, y] = coords(id)

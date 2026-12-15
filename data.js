@@ -93,14 +93,14 @@ const tools = [
 ]
 const veins = [2, 14, 10, 17, 24]
 // Порядок не зависит от того, сколько шахт куплено и куда их переместили.
-const island = [8, 1, 7, 9, 15, 2, 14, 0, 16, 10, 22, 17, 23, 3, 21, 24, 11, 25, 18, 30, 29, 31]
+const island = [8, 1, 7, 9, 15, 2, 14, 0, 16, 10, 22, 17, 23, 3, 21, 24, 11, 25, 18]
 const cells = new Map(),
   found = new Set(),
   hearts = new Set()
 function landCount() {
   if (!found.size) return cells.size ? 5 : 1
   const extra = found.size === 1 || thresholds.includes(found.size)
-  return cells.size + (extra ? 4 : 3)
+  return Math.min(island.length, cells.size + (extra ? 4 : 3))
 }
 function available(id) {
   const index = island.indexOf(id)
