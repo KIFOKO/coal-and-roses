@@ -14,7 +14,7 @@ with ZipFile(archive, 'w', ZIP_DEFLATED) as out:
         if asset.suffix in {'.jpg', '.png', '.ttf', '.js', '.txt'}:
             out.write(asset, 'game/assets/' + asset.name)
     out.writestr('Прочти меня.txt', (
-        'Уголь и розы · Донецк\r\n\r\n'
+        'Уголь и розы · Донбасс\r\n\r\n'
         'Выберите «Извлечь всё» в Проводнике и откройте «Играть.html» из распакованной папки.\r\n'
         'Подойдёт современный Edge, Chrome или Firefox. Интернет не нужен.\r\n'
         'Оставьте папку game рядом с игрой. Для полного экрана нажмите F11.\r\n'

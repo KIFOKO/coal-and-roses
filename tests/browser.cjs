@@ -135,14 +135,14 @@ const { chromium } = require('playwright'),
             await ev(() =>
               document.querySelector('.photo').getAttribute('src'),
             ),
-            'assets/0-0.jpg',
+            'assets/park-2.jpg',
           )
           await p.keyboard.press('ArrowLeft')
           assert.equal(
             await ev(() =>
               document.querySelector('.photo').getAttribute('src'),
             ),
-            'assets/191.jpg',
+            'assets/park-1.jpg',
           )
           await p.keyboard.press('Escape')
         }
@@ -234,7 +234,7 @@ const { chromium } = require('playwright'),
         await click('.grid button:first-child')
         assert.ok(await ev(() => panel.offsetWidth < innerWidth && panel.offsetHeight < innerHeight))
         assert.match(await ev(() => getComputedStyle(panel, '::backdrop').backdropFilter), /blur/)
-        assert.equal(await ev(() => panel.querySelector('.history').textContent), await ev(() => histories[0]))
+        assert.equal(await ev(() => panel.querySelector('.history').textContent), await ev(() => places[0].history))
         await click('.gallery button:has-text("К альбому")')
         await click('#panel > .green')
         assert.equal(await ev(() => result[6][1]), 1)

@@ -1,6 +1,6 @@
 # Авторы и материалы
 
-Концепция, игровой цикл, образ гида и художественное направление предложены KIFOKO и командой. Иллюстрации гида и общий лист спрайтов созданы с помощью OpenAI ImageGen. Рельеф, деревья, дороги и машины рисует код. Анимированная рука для обучения нарисована в SVG. Здания служат условными игровыми символами.
+Концепция, игровой цикл, образ гида и художественное направление предложены KIFOKO и командой. Иллюстрация гида и исходный лист спрайтов созданы с помощью OpenAI ImageGen. Рельеф, деревья, дороги и машины рисует код. Анимированная рука для обучения нарисована в SVG. Здания служат условными игровыми символами.
 
 [Шрифт Russo One](https://github.com/google/fonts/tree/main/ofl/russoone) — Jovanny Lemonad, [SIL Open Font License 1.1](assets/OFL.txt).
 
@@ -10,54 +10,42 @@
 
 | Файл и страница оригинала | Автор | Условия |
 |---|---|---|
-| [191.jpg — Donetsk Scherbakov Park.jpg](https://commons.wikimedia.org/wiki/File:Donetsk_Scherbakov_Park.jpg) | Vadim Tolbatov | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
-| [8.jpg — Donetsk Donbass Arena 8.jpg](https://commons.wikimedia.org/wiki/File:Donetsk_Donbass_Arena_8.jpg) | Валерий Дед | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
-| [7.jpg — Театр оперы и балета им. Анатолия Соловьяненко, Донецк-2017 г.jpg](https://commons.wikimedia.org/wiki/File:Театр_оперы_и_балета_им._Анатолия_Соловьяненко,_Донецк-2017_г.jpg) | SerovaYuliya | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
-| [180.jpg — Planetarium in Donetsk.jpg](https://commons.wikimedia.org/wiki/File:Planetarium_in_Donetsk.jpg) | Andrew Butko | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
-| [52.jpg — Donetsk Kalmius River.jpg](https://commons.wikimedia.org/wiki/File:Donetsk_Kalmius_River.jpg) | Vadim Tolbatov | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
-| [4.jpg — Донбас палас.jpg](https://commons.wikimedia.org/wiki/File:Донбас_палас.jpg) | Tutti 7 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
-| [183.jpg — Donetsk Art Museum.JPG](https://commons.wikimedia.org/wiki/File:Donetsk_Art_Museum.JPG) | Erud | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
-| [177.jpg — RSKOl.jpg](https://commons.wikimedia.org/wiki/File:RSKOl.jpg) | Андрей Патриков | Public domain |
-| [86.jpg — Donetsk britania 02.jpg](https://commons.wikimedia.org/wiki/File:Donetsk_britania_02.jpg) | Andrew Butko | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
-| [5.jpg — Площадь Ленина 052.jpg](https://commons.wikimedia.org/wiki/File:Площадь_Ленина_052.jpg) | Andrew Butko | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
-| [54.jpg — Donetsk Center.jpg](https://commons.wikimedia.org/wiki/File:Donetsk_Center.jpg) | Vadim Tolbatov | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
-| [185.jpg — Театральная площадь 017.JPG](https://commons.wikimedia.org/wiki/File:Театральная_площадь_017.JPG) | Andrew Butko | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
-
-## Справочные материалы для карточек
-
-- [Обзор города](https://ru.wikipedia.org/wiki/Донецк), [путеводитель](https://ru.wikivoyage.org/wiki/Донецк), [перечень памятников архитектуры](https://mincult-dnr.ru/sites/default/files/spisok_pamyatnikov_arhitektury_dnr.pdf).
-- [Парк Щербакова](https://donrctk.ru/2017/Metodichki/Kushnerova/park_shherbakova-chtenie.pdf), [Кальмиус](https://waterresources.ru/reki/kalmius/), [планетарий](https://fakty.ua/ru/30775-v-donecke-otkrylsya-pervyj-v-ukraine-cifrovoj-planetarij).
-- [Театр и Анатолий Соловьяненко](https://donbassopera.ru/88-let-so-dnya-rozhdeniya-narodnogo-artista-sssr-anatoliya-borisovicha-solovyanenko/), [художественный музей](https://www.culture.ru/institutes/101398/doneckii-respublikanskii-khudozhestvennyi-muzei), [кинотеатр](https://donetskafisha.ru/mesta/shevchenko/).
-- [Гостиницы города](https://library.donetsk.ua/donetsk/hotels.shtml), [экскурсии по городу](https://library.donetsk.ua/27exc.pdf), [Евро-2012](https://shakhtar.com/uk-ua/club/annual-report/~/media/931dcbe1fdeb48c8a7a5fcc4e68fde1b.ashx).
-
-## Дополнительные снимки галерей
-
-| Файл и оригинал | Автор | Условия |
-|---|---|---|
-| [0-0.jpg](https://commons.wikimedia.org/wiki/File:Парк_Щербакова_059.jpg) | Andrey Butko | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
-| [0-132.jpg](https://commons.wikimedia.org/wiki/File:Sherbakov's_park_in_Donetsk,_2008_-_panoramio_-_V&A_Dudush.jpg) | V&A Dudush | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
-| [1-0.jpg](https://commons.wikimedia.org/wiki/File:Donetsk_Donbass_Arena_40.jpg) | Валерий Дед | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
-| [1-6.jpg](https://commons.wikimedia.org/wiki/File:Donbass_Arena_-_north.jpg) | Pogodin-vlad at Russian Wikipedia | Public domain |
-| [2-12.jpg](https://commons.wikimedia.org/wiki/File:Donetsk_0019.jpg) | Wadco2 | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
-| [2-15.jpg](https://commons.wikimedia.org/wiki/File:Donetsk_Theatre.JPG) | MOs810 | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
-| [3-3.jpg](https://commons.wikimedia.org/wiki/File:PlanetariumDonetsk.jpg) | Андрей Патриков | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
-| [3-1.jpg](https://commons.wikimedia.org/wiki/File:2009._Донецк_123.jpg) | Andrey Butko | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
-| [4-3.jpg](https://commons.wikimedia.org/wiki/File:2005._Донецк_037.jpg) | Andrey Butko | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
-| [4-7.jpg](https://commons.wikimedia.org/wiki/File:2010_-_panoramio_%2812%29.jpg) | Валерий Дед | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
-| [5-3.jpg](https://commons.wikimedia.org/wiki/File:2011._Donbass_Palace.jpg) | Анна Плющева | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
-| [5-5.jpg](https://commons.wikimedia.org/wiki/File:2015._Донецк_212.jpg) | Andrey Butko | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
-| [6-1.jpg](https://commons.wikimedia.org/wiki/File:2008._Донецк_209.jpg) | Andrey Butko | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
-| [6-10.jpg](https://commons.wikimedia.org/wiki/File:2025-05-11._Донецкий_республиканский_художественный_музей_DSC_9183.jpg) | Andrey Butko | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
-| [7-0.jpg](https://commons.wikimedia.org/wiki/File:РСК_Олимпийский_%28006%29.jpg) | Andrey Butko | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
-| [7-5.jpg](https://commons.wikimedia.org/wiki/File:Donetsk_olimpiyskiy.jpg) | Andrey Butko | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
-| [8-3.jpg](https://commons.wikimedia.org/wiki/File:Будинок_готелю_«Великобританія»_м.Донецьк.JPG) | Dmytro Panin | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
-| [8-4.jpg](https://commons.wikimedia.org/wiki/File:Будинок_готелю_«Великобританія»._Донецьк.jpg) | Жерминаль | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
-| [12-2.jpg](https://commons.wikimedia.org/wiki/File:2012_0612_04_Donetsk_%287980428465%29.jpg) | Peter Collins from Maidenhead, UK | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) |
-| [12-5.jpg](https://commons.wikimedia.org/wiki/File:2014._Донецк%2814003286341%29.jpg) | dasjo | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
-| [13-0.jpg](https://commons.wikimedia.org/wiki/File:Донецк,_улица_Артёма,_2025.jpg) | Vadim Tolbatov | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
-| [13-3.jpg](https://commons.wikimedia.org/wiki/File:2020._Донецк_DSC_0168.jpg) | Andrey Butko | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
-| [15-0.jpg](https://commons.wikimedia.org/wiki/File:Кінотеатр_ім.Т.Г.Шевченка,_Донецьк,_вул.Артема,_123.JPG) | DmitrOst | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
-| [15-1.jpg](https://commons.wikimedia.org/wiki/File:Donetsk_kinoteatr_shevchenko.jpg) | Andrey Butko | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| [park-1.jpg](https://commons.wikimedia.org/wiki/File:Аллея_колец.jpg) | Роман Донецкий | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [park-2.jpg](https://commons.wikimedia.org/wiki/File:2014._Парк_кованых_фигур_%2814049219231%29.jpg) | dasjo | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
+| [park-3.jpg](https://commons.wikimedia.org/wiki/File:2008._Донецк_074.jpg) | Andrey Butko | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| [arena-1.jpg — Donetsk Donbass Arena 8.jpg](https://commons.wikimedia.org/wiki/File:Donetsk_Donbass_Arena_8.jpg) | Валерий Дед | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| [arena-2.jpg](https://commons.wikimedia.org/wiki/File:Donetsk_Donbass_Arena_40.jpg) | Валерий Дед | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| [arena-3.jpg](https://commons.wikimedia.org/wiki/File:Donbass_Arena_-_north.jpg) | Pogodin-vlad at Russian Wikipedia | Public domain |
+| [garden-1.jpg](https://commons.wikimedia.org/wiki/File:Donetsk_botanical_garden.jpg) | Fototraveller | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| [garden-2.jpg](https://commons.wikimedia.org/wiki/File:Donetsk_botanical_garden_2.jpg) | Fototraveller | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| [garden-3.jpg](https://commons.wikimedia.org/wiki/File:2021-06-20._Донецкий_ботанический_сад_DSC_2446.jpg) | Andrey Butko | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [plaza-1.jpg](https://commons.wikimedia.org/wiki/File:Торгово-офісний_центр_«Green_Plaza».jpg) | Stnovaff | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [plaza-2.jpg](https://commons.wikimedia.org/wiki/File:Торгово-офісний_центр_«Green_Plaza»_2.jpg) | Stnovaff | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [plaza-3.jpg](https://commons.wikimedia.org/wiki/File:Green_Plaza_01.jpg) | Andrey Butko | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| [tower-1.jpg](https://commons.wikimedia.org/wiki/File:City_Tower_Mariupol.jpg) | olegzima | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| [tower-2.jpg](https://commons.wikimedia.org/wiki/File:Стара_вежа_%28Маріуполь%29_1.jpg) | Oleksandr Malyon | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [tower-3.jpg](https://commons.wikimedia.org/wiki/File:Mariupol_tower_inside.jpg) | V1snyk | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [dahl-1.jpg](https://commons.wikimedia.org/wiki/File:Museum_Dahl.jpg) | Lystopad | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| [dahl-2.jpg](https://commons.wikimedia.org/wiki/File:Vladimir_Dal's_house_in_Luhansk.jpg) | Riwnodennyk | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| [dahl-3.jpg](https://commons.wikimedia.org/wiki/File:Бюст_Далю.JPG) | Artemka | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| [statues-1.jpg](https://commons.wikimedia.org/wiki/File:Baba_0084.JPG) | Qypchak | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| [statues-2.jpg](https://commons.wikimedia.org/wiki/File:LNU_Park.jpg) | Qypchak | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| [statues-3.jpg](https://commons.wikimedia.org/wiki/File:Kipchak_Chalice.jpg) | Qypchak | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| [derkul-1.jpg](https://commons.wikimedia.org/wiki/File:Вид_з_повітря_на_комплекс_споруд_Деркульського_кінного_заводу.jpg) | Сергей Орлик | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [derkul-2.jpg](https://commons.wikimedia.org/wiki/File:Центральні_тренерські_стайні_1.jpg) | Inishche | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [derkul-3.jpg](https://commons.wikimedia.org/wiki/File:«Японський»_манеж_Деркульського_кінного_заводу.jpg) | Сергей Орлик | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [lakes-1.jpg](https://commons.wikimedia.org/wiki/File:Ozero_slipne.jpg) | Sonya Poligenko | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [lakes-2.jpg](https://commons.wikimedia.org/wiki/File:Озеро_Рапное.JPG) | Artemka | Public domain |
+| [lakes-3.jpg](https://commons.wikimedia.org/wiki/File:Сліпне.jpg) | В.С.Білецький | Public domain |
+| [chalk-1.jpg](https://commons.wikimedia.org/wiki/File:The_rocky_outcrop_of_the_Upper_Cretaceous.JPG) | Константин Брижниченко | Public domain |
+| [chalk-2.jpg](https://commons.wikimedia.org/wiki/File:Белокузьминовка_04.jpg) | Balkhovitin | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| [chalk-3.jpg](https://commons.wikimedia.org/wiki/File:Меловые_скалы2.jpg) | Brizhnichenko | Public domain |
+| [artem-1.jpg](https://commons.wikimedia.org/wiki/File:Пам'ятник_Артему_%28Святогірськ%29.jpg) | SGIAZ | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [artem-2.jpg](https://commons.wikimedia.org/wiki/File:Артем_Святогірськ.jpg) | Oleksandr Malyon | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [artem-3.jpg](https://commons.wikimedia.org/wiki/File:Надпись_на_постаменте_памятника_Артёму.jpg) | Artemka | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [lavra-1.jpg](https://commons.wikimedia.org/wiki/File:Svjatogorsk,_Lavra_1.jpg) | Konstantin Brizhnichenko | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [lavra-2.jpg](https://commons.wikimedia.org/wiki/File:Вид_на_Миколаївську_церкву_та_міст.jpg) | Ryzhkov Sergey | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| [lavra-3.jpg](https://commons.wikimedia.org/wiki/File:Svjatogorsk,_Lavra_3.jpg) | Konstantin Brizhnichenko | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 
 ## Звук и вторая итерация
 
@@ -69,22 +57,24 @@
 
 Для первой и третьей ступеней шахты OpenAI ImageGen создал деревянную и современную постройки по исходному игровому спрайту. Изображения уменьшены до 320×320 и встроены в assets/mines.js с прозрачностью. На второй ступени используется исходная кирпичная шахта.
 
-## Истории мест в альбоме
+## Истории мест и реплики Розы
 
-Для исторических справок использованы следующие материалы.
+Команда предоставила 12 иллюстраций из папки `new-places`. Источники текстов и фотографий приведены ниже.
 
-- [Парк Щербакова](https://octk.ucoz.ua/2017/D_E_/Raboty/marshruty/budjakova_ekaterina-licej_12_g-donecka.pdf#page=5) и [экскурсия по парку](https://donrctk.ru/2017/Metodichki/Kushnerova/park_shherbakova-chtenie.pdf)
-- [УЕФА о чемпионате Европы в Донецке](https://www.uefa.com/uefaeuro/history/news/0254-0d7e1cb42af5-f5a6c2fa5fd5-1000--donetsk-bids-a-fond-farewell/)
-- [История Донбасс Оперы](https://donbassopera.ru/sozdanie-teatra/istoriya-donbass-opery/)
-- [Донецкий планетарий в Энциклопедии современной Украины](https://esu.com.ua/pdf/file/20863.pdf)
-- [Исследование набережной Кальмиуса](https://donnasa.ru/publish_house/journals/studconf/2019/Sbornik_APRG_2019.pdf#page=272)
-- [Гостиница «Донбасс Палас»](https://donetsk.wiki/places/gostinica-donbass-palas-265/)
-- [История художественного музея](https://drhm-dnr.ru/history-of-our-museum)
-- [Донецк спортивный](https://donrctk.ru/2015/Metodichki/doneck_sportivnyj_a5.pdf#page=8)
-- [Гостиница «Великобритания»](https://ru.wikipedia.org/wiki/Великобритания_%28гостиница%29)
-- [Ансамбль площади Ленина](https://ru.wikisource.org/wiki/Экскурсионный_маршрут_«Донецк_культурный»/Ансамбль_площади_имени_Ленина)
-- [Первая линия и улица Артёма](https://donrctk.ru/metod_rekomendacii_donrctk.pdf#page=163)
-- [Кинотеатр имени Шевченко в перечне памятников архитектуры](https://mincult-dnr.ru/sites/default/files/spisok_pamyatnikov_arhitektury_dnr.pdf)
+- [Парк кованых фигур](https://ru.wikipedia.org/wiki/Парк_кованых_фигур)
+- [Донбасс Арена](https://ru.uefa.com/uefaeuro/history/news/0254-0d7e9a1e2e8f-9d670109f279-1000--испанцы-/) и [матчи на стадионе](https://ru.wikipedia.org/wiki/Донбасс_Арена)
+- [Донецкий ботанический сад](https://ru.wikipedia.org/wiki/Донецкий_ботанический_сад)
+- [Грин Плаза](https://youdn.ru/place/72-trts-green-plaza) и [описание проекта](https://diss.autodevel.com/?action=object_trc_3)
+- [Водонапорная башня](https://suspilne.media/donbas/1124267-den-mariupola-misto-z-unikalnou-arhitekturou-ta-istorieu-cetvertij-rik-v-okupacii-aki-pamatki-vtraceni/)
+- [Музей Владимира Даля](https://rcro.lgpu.org/2021-god-god-vladimira-ivanovicha-dalya/) и [экспозиция](https://ru.wikipedia.org/wiki/Литературный_музей_В._И._Даля)
+- [Парк каменных баб](https://artluhansk.com/uk/park-kamyanyh-bab)
+- [Деркульский конный завод](https://uk.wikipedia.org/wiki/Деркульський_кінний_завод)
+- [Солёные озёра](https://uk.wikipedia.org/wiki/Сліпне)
+- [Меловые скалы](https://ru.wikipedia.org/wiki/Скалообразное_обнажение_верхнего_мела)
+- [Памятник Артёму](https://ru.wikipedia.org/wiki/Памятник_Артёму_%28Святогорск%29)
+- [Святогорская лавра](https://ru.wikipedia.org/wiki/Святогорская_лавра)
+
+## Доработки игры
 
 Использованы исходные игровые спрайты.
 

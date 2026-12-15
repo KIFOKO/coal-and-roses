@@ -5,6 +5,14 @@ const assert = require('node:assert/strict')
 const model = fs.readFileSync(__dirname + '/../data.js', 'utf8')
 function simulate() {
   assert.equal(new Set(places.map((p) => p.photo)).size, 12)
+  assert.equal(new Set(places.map((p) => p.art)).size, 12)
+  for (const p of places) {
+    assert.ok(p.history.trim(), p.name)
+    assert.ok(p.art >= 1 && p.art <= 12)
+    for (const photo of [p.photo, ...p.extra]) {
+      assert.ok(hasPhoto(photo), photo)
+    }
+  }
   const ids = Array.from({ length: 49 }, (_, i) => i)
   assert.equal(new Set(places.flatMap((p) => [p.photo, ...p.extra])).size, 36)
   // Перебираем все допустимые сочетания шахт и мест, включая крайние стратегии.
@@ -79,6 +87,7 @@ function simulate() {
   }
 }
 vm.runInNewContext(model + ';(' + simulate.toString() + ')()', {
+  hasPhoto: (photo) => fs.existsSync(__dirname + '/../assets/' + photo + '.jpg'),
   console,
   assert,
 })

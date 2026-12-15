@@ -231,7 +231,7 @@ function gallery(p, fromAlbum = false, onChange) {
   stage.append(photo, prev, next)
   const history = document.createElement('p')
   history.className = 'history'
-  history.textContent = histories[id]
+  history.textContent = p.history
   const controls = document.createElement('div')
   const favorite = button('', () => {
     hearts.has(id) ? hearts.delete(id) : hearts.add(id)
@@ -584,7 +584,7 @@ function statistics() {
 }
 $('resultsButton').onclick = finish
 function finish() {
-  modal('Донецк собран!')
+  modal('Донбасс собран!')
   const stats = document.createElement('dl')
   stats.className = 'results'
   for (const [label, value] of result) {
@@ -619,8 +619,8 @@ function postcard() {
   g.font = '46px Russo'
   g.strokeStyle = '#fff5d5'
   g.lineWidth = 7
-  g.strokeText('Мой Донецк  •  Уголь и розы', 650, 64)
-  g.fillText('Мой Донецк  •  Уголь и розы', 650, 64)
+  g.strokeText('Мой Донбасс  •  Уголь и розы', 650, 64)
+  g.fillText('Мой Донбасс  •  Уголь и розы', 650, 64)
   g.font = '28px Russo'
   g.fillText(hearts.size ? 'Мои любимые места' : 'Моя коллекция', 650, 837)
   g.font = '23px Russo'
@@ -648,7 +648,7 @@ function postcard() {
     g.fillText(value, x + 550, y)
   })
   const link = document.createElement('a')
-  link.download = 'Мой Донецк.png'
+  link.download = 'Мой Донбасс.png'
   link.href = pic.toDataURL()
   link.click()
 }
@@ -671,7 +671,7 @@ function confetti() {
   }
 }
 $('help').onclick = () => {
-  modal('Как собрать Донецк')
+  modal('Как собрать Донбасс')
   panel.insertAdjacentHTML(
     'beforeend',
     '<p>Нажимай на уголь для добычи. Выбери пустой участок, чтобы построить шахту или открыть «Места». Шахты работают сами, а на жилах ×2 приносят вдвое больше. Нажми на шахту для улучшения до трёх звёзд.</p><p>Места открываются по порядку. После 2, 5, 8 и 12 открытий растут карта, сила клика и лимит шахт. Перенос бесплатный.</p><p>Выбери «Фото и факт» в меню здания, чтобы увидеть фото и добавить место в избранное. Собери 12 мест и скачай открытку из альбома.</p><p>Это миниатюра с архивными снимками. При перезагрузке игра начнётся заново.</p>',
