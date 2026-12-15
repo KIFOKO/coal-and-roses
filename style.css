@@ -16,7 +16,7 @@
 body {
   margin: 0;
   color: var(--ink);
-  background: #22bcca var(--lake) center/cover no-repeat;
+  background: #354e45;
   height: 100dvh;
   overflow: hidden;
   font:
@@ -65,7 +65,7 @@ button:focus-visible {
     0 4px var(--ink),
     0 8px #11284538;
 }
-#world {
+#ground, #world {
   position: absolute;
   width: 100%;
   height: 100%;
@@ -1321,3 +1321,61 @@ nav {
     font-size: 13px;
   }
 }
+
+#backdrop, #ground, #mist, #bloom, #vignette {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#mist {
+  background: linear-gradient(#c8e4ed, #adcfd655 58%, #b1c6ce88);
+}
+#bloom {
+  mix-blend-mode: screen;
+  filter: brightness(.8) contrast(250%) blur(10px);
+}
+#vignette {
+  background: radial-gradient(ellipse closest-side, transparent 48%, #091c32 147%);
+}
+#inspector, #debug {
+  position: fixed;
+  z-index: 10;
+  left: 10px;
+  color: #ecf1f5;
+  background: #232830;
+  border: 1px solid #536474;
+  border-radius: 9px;
+  box-shadow: 0 6px 24px #11182755;
+  font: 14px/1.4 system-ui, sans-serif;
+  accent-color: #73d5ad;
+}
+#debug { left: 86px; bottom: 12px; padding: 8px 13px }
+#debug svg { width: 18px; vertical-align: middle; margin-right: 7px }
+#inspector {
+  top: 10px;
+  width: min(314px, 100vw - 20px);
+  max-height: calc(100dvh - 74px);
+  overflow: auto;
+  padding: 12px;
+}
+#inspector.right { left: auto; right: 10px }
+#inspector button {
+  background: #404b58;
+  border: 0;
+  padding: 5px 9px;
+  border-radius: 5px;
+  box-shadow: none;
+}
+#inspector button:hover { background: #526476 }
+#inspector .tools { display: flex; align-items: center; gap: 6px }
+#inspector strong { flex: 1 }
+#inspector details { margin: 8px 0; background: #303741; border-radius: 5px }
+#inspector summary { cursor: pointer; font-weight: 600; padding: 7px 10px }
+#inspector label { display: grid; grid-template-columns: 102px 1fr 40px; padding: 5px 9px; font-size: 13px }
+#inspector input { min-width: 0; cursor: pointer }
+#inspector output { text-align: right; color: #9ceac4; font-variant-numeric: tabular-nums }
+#inspector small { display: block; color: #afbecd; margin-top: 8px }
+#inspector .save { background: #247453 }
+#inspector #exportGrade { margin-top: 8px; width: 100% }

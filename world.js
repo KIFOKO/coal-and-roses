@@ -43,8 +43,13 @@ function tile(e) {
     : null
 }
 function resize() {
-  world.width = innerWidth
-  world.height = innerHeight
+  groundKey = landscapeKey = null
+  for (const layer of [$('backdrop'), $('ground'), world]) {
+    layer.width = innerWidth
+    layer.height = innerHeight
+  }
+  $('bloom').width = Math.ceil(innerWidth / 5)
+  $('bloom').height = Math.ceil(innerHeight / 5)
   camera = null
   tiles.clear()
   layout()
@@ -122,7 +127,7 @@ function tree(x, y, k) {
 }
 function starterTile(x, y, unit) {
   for (const [depth, color] of [
-    [0.31, '#70eae8'],
+    [0.31, '#293e34'],
     [0.27, '#633f2c'],
     [0.22, '#ac6037'],
     [0.14, '#dc944a'],
@@ -142,6 +147,7 @@ function tileImage(id) {
   const unit = 160
   image.width = 324
   image.height = 260
+  const previous = c
   c = image.getContext('2d')
   const x = 162, y = 124, v = rich(id)
   let seed = 92 + id * 139
@@ -209,7 +215,7 @@ function tileImage(id) {
       )
     }
   }
-  c = ctx
+  c = previous
   tiles.set(id, {occupied, image})
   return image
 }
@@ -298,7 +304,7 @@ function building(b, x, y, w) {
   }
   sprite(b.mine ? 0 : places[b.place].art, x, y, w)
 }
-let sceneTime = 0
+let sceneTime = 0, groundKey
 function draw(t) {
   requestAnimationFrame(draw)
   if (t - lastFrame < 39 || !sheet.naturalWidth) return
@@ -318,8 +324,17 @@ function draw(t) {
     if (!action.hidden) positionMenu()
     if (p === 1) camera = null
   }
+  landscape()
+  // После подъёма клеток земля статична до стройки, переноса или сдвига камеры.
+  const key = landscapeKey + ':' + [...cells.keys()].join(',')
+  if (groundKey !== key) {
+    c = $('ground').getContext('2d')
+    c.clearRect(0, 0, innerWidth, innerHeight)
+    terrain(t)
+    c = ctx
+    groundKey = emerging.every(id => reveal(id,t) === 1) ? key : null
+  }
   c.clearRect(0, 0, innerWidth, innerHeight)
-  terrain(t)
   traffic(sceneTime)
   for (let row = 0; row < 2 * size() - 1; row++)
     for (let i = 0; i < size(); i++) {
@@ -382,10 +397,11 @@ function draw(t) {
         c.restore()
       }
     }
+  drawBloom(t)
 }
 sheet.onload = () => {
   resize()
   requestAnimationFrame(draw)
 }
-sheet.src = SHEET_URL
+document.addEventListener('DOMContentLoaded', () => { sheet.src = SHEET_URL })
 window.addEventListener('resize', resize)

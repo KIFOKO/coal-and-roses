@@ -5,7 +5,6 @@ function background(name, url) {
   const src = URL.createObjectURL(new Blob([bytes], { type: 'image/png' }))
   document.body.style.setProperty(name, 'url(' + src + ')')
 }
-background('--lake', LAKE_URL)
 background('--sheet', SHEET_URL)
 const panel = $('panel'),
   action = $('action')
@@ -91,6 +90,7 @@ function update() {
   }
 }
 let clicks = 0, manual = 0, passive = 0, moves = 0, spent = 0, result
+let simulatedSeconds = 0
 const started = performance.now()
 let last = started
 function tick() {
@@ -350,7 +350,7 @@ function move(id) {
     guide('destination')
   else placement('Бесплатный перенос')
 }
-function build(id) {
+function build(id, fast = false) {
   if (cells.has(id)) {
     toast('Участок занят')
     return
@@ -380,6 +380,7 @@ function build(id) {
   builtAt = performance.now()
   cancel()
   if (step === 'free') hideGuide()
+  if (fast) return
   if (!moving) expand(previous)
   resetHint()
   if (tier() !== old) {
@@ -402,21 +403,20 @@ function build(id) {
         story(b.place)
       })
     } else if (found.size < 12) story(b.place)
-    if (found.size === 12 && !won) {
-      won = true
-      result = statistics()
-      guide('postcard',
-        'album',
-        () => {
-          guide('free')
-          story(b.place)
-          $('resultsButton').hidden = false
-          finish()
-        },
-      )
-      confetti()
-    }
+    checkVictory()
   }
+}
+function checkVictory() {
+  if (found.size !== places.length || won) return
+  won = true
+  result = statistics()
+  guide('postcard', 'album', () => {
+    guide('free')
+    story(places.length - 1)
+    $('resultsButton').hidden = false
+    finish()
+  })
+  confetti()
 }
 function inspect(id) {
   play('select')
@@ -570,7 +570,7 @@ function collection(shop) {
   if (found.size === 12) panel.append(button('Итоги и открытка', finish, 'green'))
 }
 function statistics() {
-  const seconds = Math.floor((performance.now() - started) / 1000)
+  const seconds = Math.floor((performance.now() - started) / 1000) + simulatedSeconds
   const duration = Math.floor(seconds / 60) + ' мин ' + seconds % 60 + ' с'
   const upgrades = [...cells.values()].reduce((sum, b) => sum + (b.mine || 1) - 1, 0)
   const total = manual + Math.floor(passive)
@@ -611,53 +611,46 @@ function postcard() {
   pic.width = 1300
   pic.height = 1330
   const g = pic.getContext('2d')
-  const lake = new Image()
-  lake.onload = () => {
-    g.drawImage(lake, 0, 0, 1300, 790)
-    const w = unit * (size() * 2 + 0.28),
-      h = w * 0.58
-    g.drawImage(world, cx - w / 2, cy - h / 2, w, h, 50, 80, 1200, 696)
-    g.fillStyle = '#fff3d4'
-    g.fillRect(0, 790, 1300, 540)
-    g.fillStyle = '#20334b'
-    g.textAlign = 'center'
-    g.font = '46px Russo'
-    g.strokeStyle = '#fff5d5'
-    g.lineWidth = 7
-    g.strokeText('Мой Донецк  •  Уголь и розы', 650, 64)
-    g.fillText('Мой Донецк  •  Уголь и розы', 650, 64)
-    g.font = '28px Russo'
-    g.fillText(hearts.size ? 'Мои любимые места' : 'Моя коллекция', 650, 837)
-    g.font = '23px Russo'
-    ;[...(hearts.size ? hearts : found)].forEach((id, i) =>
-      g.fillText(
-        places[id].name,
-        650 +
-          430 *
-            ((i % 3) -
-              (Math.min(3, (hearts.size || 12) - 3 * Math.floor(i / 3)) - 1) /
-                2),
-        882 + 40 * Math.floor(i / 3),
-        410,
-      ),
-    )
-    g.fillStyle = '#20334b'
-    g.fillRect(0, 1040, 1300, 290)
-    result.forEach(([label, value], i) => {
-      const x = 56 + (i % 2) * 640
-      const y = 1090 + Math.floor(i / 2) * 50
-      g.fillStyle = i < 2 ? '#ffda72' : '#fff3d4'
-      g.textAlign = 'left'
-      g.fillText(label, x, y)
-      g.textAlign = 'right'
-      g.fillText(value, x + 550, y)
-    })
-    const link = document.createElement('a')
-    link.download = 'Мой Донецк.png'
-    link.href = pic.toDataURL()
-    link.click()
-  }
-  lake.src = LAKE_URL
+  drawCityPhoto(g)
+  g.fillStyle = '#fff3d4'
+  g.fillRect(0, 790, 1300, 540)
+  g.fillStyle = '#20334b'
+  g.textAlign = 'center'
+  g.font = '46px Russo'
+  g.strokeStyle = '#fff5d5'
+  g.lineWidth = 7
+  g.strokeText('Мой Донецк  •  Уголь и розы', 650, 64)
+  g.fillText('Мой Донецк  •  Уголь и розы', 650, 64)
+  g.font = '28px Russo'
+  g.fillText(hearts.size ? 'Мои любимые места' : 'Моя коллекция', 650, 837)
+  g.font = '23px Russo'
+  ;[...(hearts.size ? hearts : found)].forEach((id, i) =>
+    g.fillText(
+      places[id].name,
+      650 +
+        430 *
+          ((i % 3) -
+            (Math.min(3, (hearts.size || 12) - 3 * Math.floor(i / 3)) - 1) /
+              2),
+      882 + 40 * Math.floor(i / 3),
+      410,
+    ),
+  )
+  g.fillStyle = '#20334b'
+  g.fillRect(0, 1040, 1300, 290)
+  result.forEach(([label, value], i) => {
+    const x = 56 + (i % 2) * 640
+    const y = 1090 + Math.floor(i / 2) * 50
+    g.fillStyle = i < 2 ? '#ffda72' : '#fff3d4'
+    g.textAlign = 'left'
+    g.fillText(label, x, y)
+    g.textAlign = 'right'
+    g.fillText(value, x + 550, y)
+  })
+  const link = document.createElement('a')
+  link.download = 'Мой Донецк.png'
+  link.href = pic.toDataURL()
+  link.click()
 }
 function confetti() {
   for (let i = 0; i < 60; i++) {
