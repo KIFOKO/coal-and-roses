@@ -74,6 +74,7 @@ function progressWidth() {
   )
 }
 function update() {
+  if (!action.hidden) refreshOffers()
   const t = tier(),
     n = found.size
   $('coal').textContent = fmt(money)
@@ -163,7 +164,9 @@ function modal(title) {
   if (!panel.open) panel.showModal()
 }
 panel.onclick = (e) => {
-  if (e.target === panel && e.clientY < panel.getBoundingClientRect().top)
+  if (e.target !== panel) return
+  const r = panel.getBoundingClientRect()
+  if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)
     panel.close()
 }
 function story(id) {
@@ -283,6 +286,21 @@ function positionMenu() {
     ) + 'px'
 }
 window.addEventListener('resize', positionMenu)
+function offer(label, price, buy) {
+  const b = button(label + '<br>' + fmt(price) + ' угля<small></small>', buy)
+  b.dataset.price = price
+  return b
+}
+function refreshOffers() {
+  for (const b of action.querySelectorAll('[data-price]')) {
+    const deficit = Number(b.dataset.price) - Math.floor(money)
+    b.disabled = deficit > 0
+    b.classList.toggle('green', !b.disabled)
+    const status = b.querySelector('small')
+    const text = b.disabled ? 'Ещё ' + fmt(deficit) : 'Доступно'
+    if (status.textContent !== text) status.textContent = text
+  }
+}
 function menu(title, ...buttons) {
   if (step === 'free') hideGuide()
   hideHints()
@@ -294,6 +312,7 @@ function menu(title, ...buttons) {
     action.append(close)
   }
   action.hidden = false
+  refreshOffers()
   positionMenu()
   if (step !== 'free') spotlight()
 }
@@ -434,22 +453,16 @@ function inspect(id) {
   const transfer = button('Перенести', () => move(id))
   if (!b) {
     const full = mines() >= tier() + 2
-    const mine = button(
-      'Шахта<br>' + (full ? 'Лимит ' + mines() + '/' + mines() : fmt(minePrice()) + ' угля'),
-      () => pick({ mine: 1 }),
-    )
+    const mine = full
+      ? button('Шахта<br>Лимит ' + mines() + '/' + mines())
+      : offer('Шахта', minePrice(), () => pick({ mine: 1 }))
     mine.disabled = full
-    mine.classList.toggle('green', !full && money >= minePrice())
     return menu(
       rich(id) ? 'Угольная жила ×2' : 'Свободный участок',
       mine,
-      button(
-        found.size === 12
-          ? 'Итоги'
-          : 'Места<br>' + fmt(prices[found.size]) + ' угля',
-        () => collection(true),
-        money >= prices[found.size] ? 'green' : '',
-      ),
+      found.size === places.length
+        ? button('Итоги', finish)
+        : offer('Места', prices[found.size], () => collection(true)),
     )
   }
   if (!b.mine)
@@ -461,12 +474,9 @@ function inspect(id) {
       }),
       transfer,
     )
-  const cost = upgradePrice(b)
-  const upgrade = button(
-    b.mine === 3 ? 'Максимум' : 'Улучшить<br>' + fmt(cost) + ' угля',
-    () => upgradeMine(id),
-    'green',
-  )
+  const upgrade = b.mine === 3
+    ? button('Максимум')
+    : offer('Улучшить', upgradePrice(b), () => upgradeMine(id))
   upgrade.disabled = b.mine === 3
   menu(
     'Шахта ' + '★'.repeat(b.mine) + ' · База ' + yieldOf(id, b.mine) + '/с',
@@ -506,6 +516,7 @@ world.onclick = (e) => {
     return
   }
   if (choice) build(id)
+  else if (step === 'free' && selected === id && !action.hidden) cancel()
   else inspect(id)
 }
 $('album').onclick = () => {

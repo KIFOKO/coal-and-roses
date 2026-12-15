@@ -48,18 +48,20 @@ setInterval(() => {
   while (drops >= 1) {
     drops--
     const rain = $('rain')
-    const x = Math.random() * (rain.clientWidth - 16)
-    particle(
+    const diameter = Math.round((mobile() ? 26 : 34) + Math.random() * 18)
+    const x = Math.random() * (rain.clientWidth - diameter)
+    const drop = particle(
       rain,
       x,
-      -18,
+      -diameter,
       'chip',
       [
         { transform: 'rotate(0)' },
-        { transform: `translateY(${rain.clientHeight + 20}px) rotate(300deg)` },
+        { transform: `translateY(${rain.clientHeight + diameter}px) rotate(300deg)` },
       ],
       Math.max(900, rain.clientHeight * 3) + Math.random() * 650,
     )
+    drop.style.width = drop.style.height = diameter + 'px'
   }
 }, 100)
 

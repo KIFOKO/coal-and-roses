@@ -9,7 +9,7 @@ const mineSprites = mineImages.map(src => {
 })
 const tiles = new Map()
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
-let c = ctx, unit, cx, cy, lastFrame = 0
+let c = ctx, unit, cx, cy, mapCenter, storyCenter, lastFrame = 0
 let emerging = [], growthStart = -2000, camera, origin
 function expand(previous) {
   emerging = island.slice(previous, landCount())
@@ -54,9 +54,11 @@ function layout() {
     h = innerHeight
   const side = bottomPanel()
     ? 0
-    : parseFloat(getComputedStyle(document.querySelector('aside')).width) + 32
+    : document.querySelector('aside').offsetWidth
   const guideWidth = mobile() ? 0 : Math.min(338, Math.max(210,w*.2)) + w*.017 + 12
-  cx = Math.round((w - side + guideWidth) / 2)
+  mapCenter = Math.round((w - side) / 2)
+  storyCenter = Math.round((w - side + guideWidth) / 2)
+  cx = $('snapshot').hidden ? mapCenter : storyCenter
   cy = Math.round(bottomPanel() ? h * 0.37 : h * 0.556)
   unit = Math.floor(
     Math.min(
@@ -300,6 +302,12 @@ let sceneTime = 0
 function draw(t) {
   requestAnimationFrame(draw)
   if (t - lastFrame < 39 || !sheet.naturalWidth) return
+  // Освобождаем место под рассказ Розы. При выборе клетки камера неподвижна.
+  if (selected === null) {
+    const target = $('snapshot').hidden ? mapCenter : storyCenter
+    const blend = reducedMotion.matches ? 1 : Math.min(1, (t - lastFrame) / 120)
+    cx = Math.abs(target - cx) < 1 ? target : cx + (target - cx) * blend
+  }
   if (!paused) sceneTime += t - lastFrame
   lastFrame = t
   if (camera) {

@@ -85,3 +85,5 @@
 - [Ансамбль площади Ленина](https://ru.wikisource.org/wiki/Экскурсионный_маршрут_«Донецк_культурный»/Ансамбль_площади_имени_Ленина)
 - [Первая линия и улица Артёма](https://donrctk.ru/metod_rekomendacii_donrctk.pdf#page=163)
 - [Кинотеатр имени Шевченко в перечне памятников архитектуры](https://mincult-dnr.ru/sites/default/files/spisok_pamyatnikov_arhitektury_dnr.pdf)
+
+Использованы исходные игровые спрайты.
