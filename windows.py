@@ -7,7 +7,7 @@ archive = root / 'Coal-and-Roses-Windows.zip'
 entry = (root / 'index.html').read_text(encoding='utf-8')
 with ZipFile(archive, 'w', ZIP_DEFLATED) as out:
     out.writestr('Играть.html', entry.replace('<title>', '<base href="game/" />\n  <title>'))
-    for name in ['style.css', 'game.js', 'data.js', 'tutorial.js', 'effects.js',
+    for name in ['style.css', 'menu.css', 'menu.js', 'game.js', 'data.js', 'tutorial.js', 'effects.js',
                  'world.js', 'sound.js', 'rosa.js', 'CREDITS.md']:
         out.write(root / name, 'game/' + name)
     for asset in sorted((root / 'assets').iterdir()):

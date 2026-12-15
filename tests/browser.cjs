@@ -3,6 +3,31 @@ const { chromium } = require('playwright'),
 ;(async () => {
   const browser = await chromium.launch()
   try {
+    const url = require('node:url').pathToFileURL(process.argv[2] || 'index.html').href
+    const touch = await browser.newPage({ offline: true, hasTouch: true })
+    await touch.goto(url)
+    await touch.tap('#menu-play')
+    await touch.waitForSelector('#intro', { state: 'detached' })
+    await touch.tap('#skip')
+    for (const [width, height] of [
+      [320,568], [360,640], [390,844], [412,915], [768,1024],
+      [667,375], [844,390], [821,600], [1024,768], [1366,768],
+    ]) {
+      await touch.setViewportSize({ width, height })
+      await touch.tap('#dig')
+      const obscured = await touch.evaluate(() =>
+        ['#stats i', '#dig i', '#album', '#sound', '#sfx'].filter(selector => {
+          const el = document.querySelector(selector)
+          const r = el.getBoundingClientRect()
+          const center = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)
+          return !el.contains(center) || r.x < 0 || r.right > innerWidth ||
+            r.y < 0 || r.bottom > innerHeight ||
+            (el.tagName === 'I' && getComputedStyle(el).backgroundImage === 'none')
+        }),
+      )
+      assert.deepEqual(obscured, [], width + '×' + height)
+    }
+    await touch.close()
     await Promise.all(
       [1366, 390, 1679].map(async (w) => {
         const p = await browser.newPage({
@@ -20,7 +45,9 @@ const { chromium } = require('playwright'),
           tile = async (id) =>
             p.mouse.click(...(await p.evaluate((i) => coords(i), id))),
           next = () => click('#speech .green')
-        await p.goto(require('node:url').pathToFileURL(process.argv[2] || 'index.html').href)
+        await p.goto(url)
+        assert.equal(await ev(() => gameStarted), false)
+        await click('#menu-play')
         const gesture = async (target) => {
           await p.waitForTimeout(280)
           assert.equal(await ev(() => !$('hand').hidden), !!target)
@@ -39,7 +66,7 @@ const { chromium } = require('playwright'),
               .map((b) => b.id)
               .join(),
           ),
-          'dig',
+          'fullscreen-toggle,dig,skip',
         )
 
         await gesture(true)
@@ -51,7 +78,8 @@ const { chromium } = require('playwright'),
         })
         assert.equal(await ev(() => money), 10)
         await gesture(false)
-        await next()
+        await p.mouse.click(4, 4)
+        assert.equal(await ev(() => step), 'mineTile')
         await gesture(true)
         await tile(8)
         await gesture(true)
@@ -165,7 +193,12 @@ const { chromium } = require('playwright'),
           if (i === 1) await next()
           if (i < 11) await click('#speech .close')
         }
+        const total = await ev(() => fmt(manual + passive))
         await next()
+        await p.waitForSelector('.results')
+        assert.equal(await ev(() => result[0][1]), total)
+        assert.equal(await ev(() => result[6][1]), 1)
+        await click('#panel .close')
         await click('#speech .close')
         for (let i=1;i<6;i++) {
           const id = await ev(() => island.find(id => available(id) && !cells.has(id)))
@@ -178,7 +211,12 @@ const { chromium } = require('playwright'),
         assert.equal(await ev(() => $('progress').textContent), 'Макс.')
         assert.equal(await ev(() => $('count').textContent), '12/12')
         await click('#album')
+        await click('.grid button:first-child')
+        assert.equal(await ev(() => panel.offsetWidth), w)
+        assert.equal(await ev(() => panel.querySelector('.history').textContent), await ev(() => histories[0]))
+        await click('.gallery button:has-text("К альбому")')
         await click('#panel > .green')
+        assert.equal(await ev(() => result[6][1]), 1)
         const [d] = await Promise.all([
           p.waitForEvent('download'),
           click('#panel .green'),
@@ -187,7 +225,11 @@ const { chromium } = require('playwright'),
         assert.equal(await ev(() => hearts.has(0)), true)
         console.log(w, d.suggestedFilename())
         await p.reload()
+        await click('#menu-play')
         assert.equal(await ev(() => found.size), 0)
+        await click('#skip')
+        assert.equal(await ev(() => step), 'free')
+        assert.equal(await ev(() => money), 0)
         assert.deepEqual(errors, [])
       }),
     )
