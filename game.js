@@ -89,10 +89,16 @@ function update() {
     $('bar').style.width = progressWidth() + '%'
   }
 }
-let last = performance.now()
+let clicks = 0, manual = 0, passive = 0, moves = 0, spent = 0, result
+const started = performance.now()
+let last = started
 function tick() {
   const now = performance.now()
-  if (!paused) money += (rate() * (now - last)) / 1000
+  if (!paused) {
+    const income = rate() * (now - last) / 1000
+    passive += income
+    money += income
+  }
   last = now
   tutorialTick()
   update()
@@ -100,6 +106,8 @@ function tick() {
 setInterval(tick, 200)
 $('dig').onclick = (e) => {
   const n = power()
+  clicks++
+  manual += n
   money += n
   update()
   play('dig')
@@ -167,7 +175,7 @@ function story(id) {
   snapshot.hidden = false
   snapshot.firstElementChild.src = 'assets/' + p.photo + '.jpg'
   snapshot.firstElementChild.alt = 'Смотреть фотографии · ' + p.name
-  snapshot.onclick = () => gallery(p)
+  snapshot.onclick = () => gallery(p, false, refresh)
   const fav = button('', () => {
     hearts.has(id) ? hearts.delete(id) : hearts.add(id)
     refresh()
@@ -185,7 +193,8 @@ function story(id) {
   s.append(fav)
   if (found.size === 12) s.append(button('Итоги и открытка', finish, 'green'))
 }
-function gallery(p) {
+function gallery(p, fromAlbum = false, onChange) {
+  const id = places.indexOf(p)
   modal(p.name)
   panel.classList.add('gallery')
   const photo = document.createElement('img')
@@ -216,7 +225,27 @@ function gallery(p) {
   const next = button('›', () => slide(1), 'next')
   prev.ariaLabel = 'Предыдущее фото'
   next.ariaLabel = 'Следующее фото'
-  panel.append(prev, photo, next, count)
+  const stage = document.createElement('div')
+  stage.className = 'stage'
+  stage.append(photo, prev, next)
+  const history = document.createElement('p')
+  history.className = 'history'
+  history.textContent = histories[id]
+  const controls = document.createElement('div')
+  const favorite = button('', () => {
+    hearts.has(id) ? hearts.delete(id) : hearts.add(id)
+    refresh()
+    onChange?.()
+    play('open')
+  })
+  function refresh() {
+    favorite.textContent = hearts.has(id) ? '♥ В избранном' : '♡ В избранное'
+  }
+  refresh()
+  controls.append(favorite)
+  if (fromAlbum) controls.append(button('К альбому', () => collection(false)))
+  panel.append(stage, history, count, controls)
+  panel.querySelector('.close').focus()
   panel.onkeydown = (e) => {
     if (e.key === 'ArrowLeft') slide(-1)
     if (e.key === 'ArrowRight') slide(1)
@@ -233,7 +262,7 @@ function positionMenu() {
   const [x, y] = selected === null ? [cx, cy] : coords(selected)
   const width = mobile() ? 94 : 126
   const left = 5,
-    right = mobile() ? innerWidth - 5 : document.querySelector('aside').getBoundingClientRect().left - 8
+    right = bottomPanel() ? innerWidth - 5 : document.querySelector('aside').getBoundingClientRect().left - 8
   const gap = Math.min(unit * 1.65, right - left - 2 * width)
   const nearEdge = Math.min(x - left, right - x) < width + gap / 2
   action.classList.toggle('edge', nearEdge)
@@ -249,7 +278,7 @@ function positionMenu() {
       mobile() ? 128 : 156,
       Math.min(
         nearEdge ? y - unit * 0.5 - 42 : y,
-        innerHeight - (mobile() ? 180 : 90),
+        innerHeight - (bottomPanel() ? 180 : 90),
       ),
     ) + 'px'
 }
@@ -313,6 +342,7 @@ function build(id) {
     old = tier(),
     b = { ...choice }
   if (moving) {
+    moves++
     cells.delete(b.from)
     delete b.from
   } else {
@@ -321,6 +351,7 @@ function build(id) {
       if (!action.hidden) choice = null
       return
     }
+    spent += price
     money -= price
     if (b.mine) b.order = mines() + 1
     else found.add(b.place)
@@ -346,7 +377,7 @@ function build(id) {
   if (step === 'firstMine') return afterMine()
   if (step === 'firstPark') return afterPark()
   if (!b.mine) {
-    if (found.size === 2) {
+    if (found.size === 2 && !skipped) {
       guide('growth', null, () => {
         guide('free')
         story(b.place)
@@ -354,11 +385,13 @@ function build(id) {
     } else if (found.size < 12) story(b.place)
     if (found.size === 12 && !won) {
       won = true
+      result = statistics()
       guide('postcard',
         'album',
         () => {
           guide('free')
           story(b.place)
+          finish()
         },
       )
       confetti()
@@ -447,6 +480,7 @@ function upgradeMine(id) {
   const cost = upgradePrice(b)
   tick()
   if (!check(id, cost)) return
+  spent += cost
   money -= cost
   b.mine++
   cancel()
@@ -511,7 +545,8 @@ function collection(shop) {
         panel.close()
         if (open) {
           cancel()
-          story(id)
+          hideGuide()
+          gallery(p, true)
         } else pick({ place: id })
       },
       open ? 'green' : shop && id === found.size ? 'nextPlace' : 'lock',
@@ -520,12 +555,29 @@ function collection(shop) {
     grid.append(b)
   })
   paintIcons()
-  if (found.size === 12) panel.append(button('Моя открытка', finish, 'green'))
+  if (found.size === 12) panel.append(button('Итоги и открытка', finish, 'green'))
+}
+function statistics() {
+  const seconds = Math.floor((performance.now() - started) / 1000)
+  const duration = Math.floor(seconds / 60) + ' мин ' + seconds % 60 + ' с'
+  const upgrades = [...cells.values()].reduce((sum, b) => sum + (b.mine || 1) - 1, 0)
+  const total = manual + Math.floor(passive)
+  return [
+    ['Всего добыто угля', fmt(total)], ['Время до победы', duration],
+    ['Вручную', fmt(manual)], ['Из шахт', fmt(passive)],
+    ['Кликов по углю', fmt(clicks)], ['Потрачено угля', fmt(spent)],
+    ['Шахт построено', mines()], ['Улучшений', upgrades],
+    ['Переносов', moves], ['Доход в секунду', rate().toLocaleString('ru-RU')],
+  ]
 }
 function finish() {
   modal('Донецк собран!')
-  panel.insertAdjacentHTML('beforeend', art(15))
-  paintIcons()
+  const stats = document.createElement('dl')
+  stats.className = 'results'
+  for (const [label, value] of result) {
+    stats.insertAdjacentHTML('beforeend', '<div><dt>' + label + '</dt><dd>' + value + '</dd></div>')
+  }
+  panel.append(stats)
   const names = [...hearts].map((i) => places[i].name)
   panel.insertAdjacentHTML(
     'beforeend',
@@ -544,7 +596,7 @@ function finish() {
 function postcard() {
   const pic = document.createElement('canvas')
   pic.width = 1300
-  pic.height = 1040
+  pic.height = 1330
   const g = pic.getContext('2d')
   const lake = new Image()
   lake.onload = () => {
@@ -553,7 +605,7 @@ function postcard() {
       h = w * 0.58
     g.drawImage(world, cx - w / 2, cy - h / 2, w, h, 50, 80, 1200, 696)
     g.fillStyle = '#fff3d4'
-    g.fillRect(0, 790, 1300, 250)
+    g.fillRect(0, 790, 1300, 540)
     g.fillStyle = '#20334b'
     g.textAlign = 'center'
     g.font = '46px Russo'
@@ -576,6 +628,17 @@ function postcard() {
         410,
       ),
     )
+    g.fillStyle = '#20334b'
+    g.fillRect(0, 1040, 1300, 290)
+    result.forEach(([label, value], i) => {
+      const x = 56 + (i % 2) * 640
+      const y = 1090 + Math.floor(i / 2) * 50
+      g.fillStyle = i < 2 ? '#ffda72' : '#fff3d4'
+      g.textAlign = 'left'
+      g.fillText(label, x, y)
+      g.textAlign = 'right'
+      g.fillText(value, x + 550, y)
+    })
     const link = document.createElement('a')
     link.download = 'Мой Донецк.png'
     link.href = pic.toDataURL()

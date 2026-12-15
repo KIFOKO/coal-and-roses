@@ -43,13 +43,12 @@ function burst() {
 }
 let drops = 0
 setInterval(() => {
-  if (paused || !rate() || document.hidden) return
-  drops += Math.sqrt(rate()) * 0.1
+  if (paused || reducedMotion.matches || !rate() || document.hidden) return
+  drops += Math.min(10, 1 + Math.sqrt(rate())) * 0.1
   while (drops >= 1) {
     drops--
     const rain = $('rain')
-    const lane = Math.random() * 0.11
-    const x = (Math.random() < 0.5 ? lane : 1 - lane) * (rain.clientWidth - 16)
+    const x = Math.random() * (rain.clientWidth - 16)
     particle(
       rain,
       x,
@@ -59,7 +58,7 @@ setInterval(() => {
         { transform: 'rotate(0)' },
         { transform: `translateY(${rain.clientHeight + 20}px) rotate(300deg)` },
       ],
-      1600 + Math.random() * 700,
+      Math.max(900, rain.clientHeight * 3) + Math.random() * 650,
     )
   }
 }, 100)

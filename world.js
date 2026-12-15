@@ -26,6 +26,7 @@ function reveal(id, t) {
   return Math.min(1, Math.max(0, (t - growthStart - 105 * i) / 680))
 }
 const mobile = () => innerWidth <= 820
+const bottomPanel = () => mobile() && innerHeight > 510
 function point(x, y) {
   return [cx + (x - y) * unit, origin + ((x + y) * unit) / 2]
 }
@@ -51,12 +52,12 @@ function resize() {
 function layout() {
   const w = innerWidth,
     h = innerHeight
-  const side = mobile()
+  const side = bottomPanel()
     ? 0
     : parseFloat(getComputedStyle(document.querySelector('aside')).width) + 32
   const guideWidth = mobile() ? 0 : Math.min(338, Math.max(210,w*.2)) + w*.017 + 12
   cx = Math.round((w - side + guideWidth) / 2)
-  cy = Math.round(mobile() ? h * 0.37 : h * 0.556)
+  cy = Math.round(bottomPanel() ? h * 0.37 : h * 0.556)
   unit = Math.floor(
     Math.min(
       (w - side - guideWidth - 14) / (Math.min(4,size()) * 2 + 0.12),

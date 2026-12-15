@@ -1,10 +1,31 @@
 let step = 'dig'
 let focusTarget
+let skipped = false
+let advance
+$('skip').onclick = () => {
+  skipped = true
+  cancel()
+  document.body.classList.remove('start')
+  document.querySelector('header').hidden = false
+  for (const id of ['brand','rate','xp','album','sfx','sound']) $(id).hidden = false
+  guide('free')
+  update()
+}
+// Перехватываем клик до обработчиков карты, чтобы он выполнял одно действие.
+document.addEventListener('click', e => {
+  if (!advance || e.target.closest('#skip')) return
+  e.stopPropagation()
+  advance()
+}, true)
+
 function guide(next, target, proceed) {
   $('hand').hidden = true
   step = next
   focusTarget = target
   requestAnimationFrame(spotlight)
+  advance = proceed
+  $('skip').hidden = skipped || ['free','postcard'].includes(step)
+  document.body.classList.toggle('reading', Boolean(proceed))
   paused = Boolean(proceed)
   for (const drop of $('rain').getAnimations({ subtree: true })) {
     if (paused) drop.pause()
@@ -31,7 +52,7 @@ function guide(next, target, proceed) {
   const line = document.createElement('p')
   line.textContent = rosa.lessons[next]
   $('speech').replaceChildren(line)
-  if (proceed) $('speech').append(button('Дальше →', proceed, 'green'))
+  if (proceed) $('speech').append(button('Дальше →', null, 'green'))
 }
 function hello() {
   guide('dig', 'dig')
@@ -130,7 +151,7 @@ function spotlight() {
   // Сохраняем один круг на всю группу действий, включая меню участка.
   let x = cx, y = cy
   let radius = unit * 2.25
-  const area = ['dig', 'digbox'].includes(focusTarget) ? $('digbox')
+  const area = ['dig', 'digbox'].includes(focusTarget) ? $('dig')
     : focusTarget === 'xp' ? $('stats') : focusTarget && $(focusTarget)
   if (area) {
     const rect = area.getBoundingClientRect()
@@ -138,7 +159,7 @@ function spotlight() {
     y = rect.y + rect.height / 2
     radius = Math.max(Math.min(innerWidth, innerHeight) * .27, Math.hypot(rect.width, rect.height) * .62)
     if (['album','sound'].includes(focusTarget)) {
-      x = innerWidth - Math.min(150, innerWidth * .22)
+      x = rect.left + rect.width / 2
       radius = Math.max(radius, mobile() ? 128 : 195)
     }
   } else if (['vein','destination','upgradeTile','upgradeAction','upgraded'].includes(step)) {
@@ -183,19 +204,20 @@ function suggest(now) {
   const shown = now - firstHintAt
   if (Math.floor(shown / 6000) % 2) options.reverse()
   const upgrades = [...cells].filter(([,b]) => b.mine && b.mine < 3 && money >= upgradePrice(b)).map(([id]) => id)
-  if (upgrades.length) options.splice(1, 0, ['Улучши шахту!', upgrades])
+  if (upgrades.length) options.splice(shown >= 2000 ? 0 : 1, 0, ['Улучши шахту!', upgrades])
   if (!options.length) return hideHints()
+  // Сначала закрепляем подсказку шахты у звёзд. Свободный участок можно сменить.
   const used = []
   for (const hint of hints) {
     let spot
     while (options.length && (hint === hints[0] || shown >= 2000)) {
       const [text, ids] = options.shift()
       // На тесной карте поднимаем второе облако на строку выше.
-      for (const lift of [0, 60]) {
+      for (const lift of (ids === upgrades ? [0] : [0, 60])) {
         for (const id of ids) {
           const [cx,cy] = coords(id)
           const x = Math.max(80, Math.min(innerWidth-80, cx))
-          const y = Math.max(mobile()?75:105, cy - unit*(cells.has(id)?1:.48) - 44 - lift)
+          const y = Math.max(mobile()?75:105, cy - unit*(cells.has(id) ? .76 : .48) - (cells.has(id) ? 61 : 44) - lift)
           if (used.some(p => p.id === id || (Math.abs(p.x-x)<155 && Math.abs(p.y-y)<56))) continue
           spot = { id, x, y, text, lift }
           break

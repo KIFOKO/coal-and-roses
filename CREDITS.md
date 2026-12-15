@@ -68,3 +68,20 @@
 ## Развитие шахт и острова
 
 Для первой и третьей ступеней шахты OpenAI ImageGen создал деревянную и современную постройки по исходному игровому спрайту. Изображения уменьшены до 320×320 и встроены в assets/mines.js с прозрачностью. На второй ступени используется исходная кирпичная шахта.
+
+## Истории мест в альбоме
+
+Для исторических справок использованы следующие материалы.
+
+- [Парк Щербакова](https://octk.ucoz.ua/2017/D_E_/Raboty/marshruty/budjakova_ekaterina-licej_12_g-donecka.pdf#page=5) и [экскурсия по парку](https://donrctk.ru/2017/Metodichki/Kushnerova/park_shherbakova-chtenie.pdf)
+- [УЕФА о чемпионате Европы в Донецке](https://www.uefa.com/uefaeuro/history/news/0254-0d7e1cb42af5-f5a6c2fa5fd5-1000--donetsk-bids-a-fond-farewell/)
+- [История Донбасс Оперы](https://donbassopera.ru/sozdanie-teatra/istoriya-donbass-opery/)
+- [Донецкий планетарий в Энциклопедии современной Украины](https://esu.com.ua/pdf/file/20863.pdf)
+- [Исследование набережной Кальмиуса](https://donnasa.ru/publish_house/journals/studconf/2019/Sbornik_APRG_2019.pdf#page=272)
+- [Гостиница «Донбасс Палас»](https://donetsk.wiki/places/gostinica-donbass-palas-265/)
+- [История художественного музея](https://drhm-dnr.ru/history-of-our-museum)
+- [Донецк спортивный](https://donrctk.ru/2015/Metodichki/doneck_sportivnyj_a5.pdf#page=8)
+- [Гостиница «Великобритания»](https://ru.wikipedia.org/wiki/Великобритания_%28гостиница%29)
+- [Ансамбль площади Ленина](https://ru.wikisource.org/wiki/Экскурсионный_маршрут_«Донецк_культурный»/Ансамбль_площади_имени_Ленина)
+- [Первая линия и улица Артёма](https://donrctk.ru/metod_rekomendacii_donrctk.pdf#page=163)
+- [Кинотеатр имени Шевченко в перечне памятников архитектуры](https://mincult-dnr.ru/sites/default/files/spisok_pamyatnikov_arhitektury_dnr.pdf)

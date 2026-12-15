@@ -22,34 +22,40 @@
           <div class="track"><div id="bar"></div></div>
         </div>
       </div>
-      <button id="album" hidden class="box" title="Открыть альбом">
-        <svg viewBox="0 0 24 24">
-          <path d="M4 3h7l2 2 2-2h6v17h-6l-2 2-2-2H4zM13 5v16M1 6v12" /></svg
-        ><span>Альбом</span><b id="count"></b>
-      </button>
-      <button
-        id="sfx"
-        class="box"
-        hidden
-        aria-label="Выключить эффекты"
-        aria-pressed="true"
-      >
-        🔊
-      </button>
-      <button id="sound" hidden class="box" aria-label="Включить музыку">
-        ♫
-      </button>
     </header>
     <aside>
       <section class="box" id="digbox">
         <div id="rain"></div>
-        <h2>Добыча угля</h2>
-        <button id="dig" aria-label="Добыть уголь">
-          <i data-art="14"></i><span id="power"></span>
-        </button>
-        <div id="tool"></div>
+        <nav>
+          <button id="album" hidden class="box" title="Открыть альбом">
+            <svg viewBox="0 0 24 24">
+              <path d="M4 3h7l2 2 2-2h6v17h-6l-2 2-2-2H4zM13 5v16M1 6v12" /></svg
+            ><span>Альбом</span><b id="count"></b>
+          </button>
+          <button
+            id="sfx"
+            class="box"
+            hidden
+            aria-label="Выключить эффекты"
+            aria-pressed="true"
+          >
+            🔊
+          </button>
+          <button id="sound" hidden class="box" aria-label="Включить музыку">
+            ♫
+          </button>
+        </nav>
+        <div class="forge">
+          <div class="rays"></div>
+          <h2>Добыча угля</h2>
+          <button id="dig" aria-label="Добыть уголь">
+            <i data-art="14"></i><span id="power"></span>
+          </button>
+          <div id="tool"></div>
+        </div>
       </section>
     </aside>
+    <button id="skip">Пропустить обучение</button>
     <div id="hint" class="hint" hidden></div>
     <div id="hint2" class="hint" hidden></div>
     <div id="shade" aria-hidden="true"></div>
