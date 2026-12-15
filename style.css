@@ -121,7 +121,7 @@ i {
   width: 50px;
   height: 50px;
   background: var(--sheet);
-  background-size: 400% 400%;
+  background-size: 400% 500%;
   image-rendering: pixelated;
 }
 #stats {
@@ -585,7 +585,7 @@ dialog button {
 .chip {
   width: 16px;
   height: 16px;
-  background: var(--sheet) 66.667% 100%/400% 400%;
+  background: var(--sheet) 66.667% 75%/400% 500%;
   image-rendering: pixelated;
 }
 #rain .chip {

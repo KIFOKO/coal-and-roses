@@ -373,11 +373,12 @@ function draw(t) {
         if (b.mine !== 2) continue
         let a = sceneTime / 370
         c.save()
-        c.translate(x + w * 0.02, y + 0.32 * unit - w * 0.86)
+        // Центр колеса на копре в спрайте шахты (ячейка 0).
+        c.translate(x - w * 0.174, y + 0.32 * unit - w * 0.742)
         c.rotate(a)
         for (let m = 0; m < 3; m++) {
           c.rotate(Math.PI / 3)
-          rect('#ffbb48', -0.072 * w, -1, 0.144 * w, 2)
+          rect('#ffbb48', -0.055 * w, -1, 0.11 * w, 2)
         }
         c.restore()
       }

@@ -21,7 +21,7 @@ function paintIcons() {
   document.querySelectorAll('i[data-art]').forEach((el) => {
     const n = +el.dataset.art
     el.style.backgroundPosition =
-      ((n % 4) * 100) / 3 + '% ' + (Math.floor(n / 4) * 100) / 3 + '%'
+      ((n % 4) * 100) / 3 + '% ' + (Math.floor(n / 4) * 100) / (SHEET_ROWS - 1) + '%'
   })
 }
 function note(freq = 440, length = 0.09, delay = 0) {
@@ -82,7 +82,7 @@ function update() {
     '+' + rate().toFixed(1).replace(/\.0$/, '').replace('.', ',') + ' / сек'
   $('power').textContent = '+' + power()
   $('tool').textContent = tools[t]
-  $('count').textContent = n + '/12'
+  $('count').textContent = n + '/' + TOTAL
   if (!flight && !$('xp').hidden) {
     $('level').textContent = t + 1
     $('progress').textContent =
@@ -146,7 +146,7 @@ function say(html, id = null) {
   $('guide').dataset.mood =
     id === null
       ? 'hi'
-      : found.size === 12
+      : found.size === TOTAL
         ? 'win'
         : hearts.has(id)
           ? 'heart'
@@ -187,14 +187,14 @@ function story(id) {
   function refresh() {
     $('guide').dataset.mood = hearts.has(id)
       ? 'heart'
-      : found.size === 12
+      : found.size === TOTAL
         ? 'win'
         : 'new'
     fav.textContent = hearts.has(id) ? '♥ В избранном' : '♡ В избранное'
   }
   refresh()
   s.append(fav)
-  if (found.size === 12) s.append(button('Итоги и открытка', finish, 'green'))
+  if (found.size === TOTAL) s.append(button('Итоги и открытка', finish, 'green'))
 }
 function gallery(p, fromAlbum = false, onChange) {
   const id = places.indexOf(p)
@@ -401,8 +401,8 @@ function build(id) {
         guide('free')
         story(b.place)
       })
-    } else if (found.size < 12) story(b.place)
-    if (found.size === 12 && !won) {
+    } else if (found.size < TOTAL) story(b.place)
+    if (found.size === TOTAL && !won) {
       won = true
       result = statistics()
       guide('postcard',
@@ -524,14 +524,14 @@ $('album').onclick = () => {
   collection(false)
 }
 function collection(shop) {
-  if (found.size === 12 && shop) {
+  if (found.size === TOTAL && shop) {
     finish()
     return
   }
   modal(
     shop
       ? 'Выбери место · ' + fmt(prices[found.size]) + ' угля'
-      : 'Альбом · ' + found.size + ' из 12',
+      : 'Альбом · ' + found.size + ' из ' + TOTAL,
   )
   panel.insertAdjacentHTML(
     'beforeend',
@@ -566,7 +566,7 @@ function collection(shop) {
     grid.append(b)
   })
   paintIcons()
-  if (found.size === 12) panel.append(button('Итоги и открытка', finish, 'green'))
+  if (found.size === TOTAL) panel.append(button('Итоги и открытка', finish, 'green'))
 }
 function statistics() {
   const seconds = Math.floor((performance.now() - started) / 1000)
@@ -592,7 +592,7 @@ function finish() {
   const names = [...hearts].map((i) => places[i].name)
   panel.insertAdjacentHTML(
     'beforeend',
-    '<p>12 из 12 мест · Уровень 5</p><p>' +
+    '<p>' + TOTAL + ' из ' + TOTAL + ' мест · Уровень 5</p><p>' +
       (names.length
         ? '♥ ' + names.join(' · ')
         : 'Отметь любимые места в альбоме или сохрани весь город.') +
@@ -633,9 +633,9 @@ function postcard() {
         650 +
           430 *
             ((i % 3) -
-              (Math.min(3, (hearts.size || 12) - 3 * Math.floor(i / 3)) - 1) /
+              (Math.min(3, (hearts.size || TOTAL) - 3 * Math.floor(i / 3)) - 1) /
                 2),
-        882 + 40 * Math.floor(i / 3),
+        876 + 34 * Math.floor(i / 3),
         410,
       ),
     )
@@ -679,7 +679,7 @@ $('help').onclick = () => {
   modal('Как собрать Донецк')
   panel.insertAdjacentHTML(
     'beforeend',
-    '<p>Нажимай на уголь для добычи. Выбери пустой участок, чтобы построить шахту или открыть «Места». Шахты работают сами, а на жилах ×2 приносят вдвое больше. Нажми на шахту для улучшения до трёх звёзд.</p><p>Места открываются по порядку. После 2, 5, 8 и 12 открытий растут карта, сила клика и лимит шахт. Перенос бесплатный.</p><p>Выбери «Фото и факт» в меню здания, чтобы увидеть фото и добавить место в избранное. Собери 12 мест и скачай открытку из альбома.</p><p>Это миниатюра с архивными снимками. При перезагрузке игра начнётся заново.</p>',
+    '<p>Нажимай на уголь для добычи. Выбери пустой участок, чтобы построить шахту или открыть «Места». Шахты работают сами, а на жилах ×2 приносят вдвое больше. Нажми на шахту для улучшения до трёх звёзд.</p><p>Места открываются по порядку. После 2, 5, 8 и 12 открытий растут карта, сила клика и лимит шахт. Перенос бесплатный.</p><p>Выбери «Фото и факт» в меню здания, чтобы увидеть фото и добавить место в избранное. Собери все места и скачай открытку из альбома.</p><p>Это миниатюра с архивными снимками. При перезагрузке игра начнётся заново.</p>',
   )
   panel.append(button('Продолжить', () => panel.close(), 'green'))
 }

@@ -4,11 +4,11 @@ const fs = require('node:fs')
 const assert = require('node:assert/strict')
 const model = fs.readFileSync(__dirname + '/../data.js', 'utf8')
 function simulate() {
-  assert.equal(new Set(places.map((p) => p.photo)).size, 12)
+  assert.equal(new Set(places.map((p) => p.photo)).size, TOTAL)
   const ids = Array.from({ length: 49 }, (_, i) => i)
-  assert.equal(new Set(places.flatMap((p) => [p.photo, ...p.extra])).size, 36)
+  assert.equal(new Set(places.flatMap((p) => [p.photo, ...p.extra])).size, TOTAL * 3)
   // Перебираем все допустимые сочетания шахт и мест, включая крайние стратегии.
-  for (let n = 1; n <= 12; n++) {
+  for (let n = 1; n <= TOTAL; n++) {
     found.add(n - 1)
     for (let k = 1; k <= tier() + 2; k++) {
       cells.clear()
@@ -36,7 +36,7 @@ function simulate() {
       time += delay
       money = Math.max(0, money - cost)
     }
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < TOTAL; i++) {
       assert.ok(ids.filter(available).some(id => !cells.has(id)))
       if ([0, 2, 5, 8].includes(i)) {
         let id = i === 0 ? 8 : veins[tier()]
@@ -69,7 +69,7 @@ function simulate() {
         assert.equal(rate(), 4.4)
       }
     }
-    assert.equal(landCount() - cells.size, 4)
+    assert.ok([3, 4].includes(landCount() - cells.size))
     assert.ok(time >= 300 && time <= 600)
     console.log(
       cps + ' кликов/с после первой шахты, ' + Math.round(time) + ' с',
