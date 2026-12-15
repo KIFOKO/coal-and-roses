@@ -1,11 +1,8 @@
-function background(name, url) {
-  const data = atob(url.split(',')[1])
-  const bytes = new Uint8Array(data.length)
-  for (let i = 0; i < data.length; i++) bytes[i] = data.charCodeAt(i)
-  const src = URL.createObjectURL(new Blob([bytes], { type: 'image/png' }))
-  document.body.style.setProperty(name, 'url(' + src + ')')
-}
-background('--sheet', SHEET_URL)
+// Use the embedded PNG directly. Blob URLs fail on file:// in Firefox,
+// and the full sheet exceeds Chromium's CSS custom property size limit.
+const spriteStyle = document.createElement('style')
+spriteStyle.textContent = `i[data-art], .chip { background-image: url("${SHEET_URL}"); }`
+document.head.append(spriteStyle)
 const panel = $('panel'),
   action = $('action')
 let toastTimer,
