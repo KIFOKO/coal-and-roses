@@ -1290,36 +1290,52 @@ nav {
 }
 
 #resultsButton {
+  --cycle: 3s;
+  isolation: isolate;
   position: absolute;
-  bottom: clamp(12px, 5vh, 60px);
-  width: 70%;
+  left: calc((100% - var(--side)) / 2);
+  bottom: clamp(10px, 3vh, 36px);
+  width: clamp(150px, 16vw, 224px);
+  overflow: hidden;
   color: var(--ink);
-  animation: resultsHop 3s ease-in-out infinite;
+  animation: resultsHop var(--cycle) ease-in-out infinite;
+}
+#resultsButton::after {
+  content: '';
+  z-index: -1;
+  position: absolute;
+  inset: -40% auto -40% -50%;
+  width: 36%;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, #fffef4bb 54%, transparent);
+  transform: skewX(-23deg);
+  animation: resultsShine var(--cycle) ease-in-out infinite;
 }
 @keyframes resultsHop {
-  0%, 24%, 100% { translate: 0 0; rotate: 0deg }
-  7% { translate: 0 -7px; rotate: -3deg }
-  13% { translate: 0 0; rotate: 0deg }
-  18% { translate: 0 -3px; rotate: 2deg }
+  0%, 24%, 100% { translate: -50% 0; rotate: 0deg }
+  7% { translate: -50% -7px; rotate: -3deg }
+  13% { translate: -50% 0; rotate: 0deg }
+  18% { translate: -50% -3px; rotate: 2deg }
 }
-#resultsButton:is(:hover, :focus-visible) { animation: none }
+@keyframes resultsShine {
+  0% { translate: 0 0 }
+  14%, 100% { translate: 460% 0 }
+}
 @media (max-width:820px) and (min-height:511px) {
-  #digbox:has(#resultsButton:not([hidden])) #tool { translate: 0 -25px }
   #resultsButton {
-    right: 2%;
-    bottom: 9px;
-    width: 28%;
-    padding: 6px 0;
-    font-size: 14px;
+    left: 50%;
+    bottom: calc(clamp(104px, 17dvh, 174px) + 14px);
   }
 }
-@media (min-width:821px) and (max-height:480px) {
-  #resultsButton { bottom: 10px; padding: 5px 0 }
-  #digbox:has(#resultsButton:not([hidden])) #tool {
-    translate: 0 calc(50% + var(--diameter) / 2 + 23px);
-    padding: 3px 8px;
-    font-size: 13px;
-  }
+@media (max-width:820px) and (max-height:510px) {
+  #resultsButton { left: 35.5% }
+}
+@media (max-height:510px) {
+  #resultsButton { width: 124px; bottom: 7px; font-size: 14px; padding: 5px 0 }
+}
+@media (prefers-reduced-motion: reduce) {
+  #resultsButton, #resultsButton::after { animation: none }
+  #resultsButton { translate: -50% 0 }
 }
 
 #backdrop, #ground, #mist, #bloom, #vignette {

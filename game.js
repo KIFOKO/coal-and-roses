@@ -455,7 +455,9 @@ function inspect(id) {
   if (!b) {
     const full = mines() >= tier() + 2
     const mine = full
-      ? button('Шахта<br>Лимит ' + mines() + '/' + mines())
+      ? button(won && landCount() - cells.size === 1
+        ? 'В разработке'
+        : 'Шахта<br>Лимит ' + mines() + '/' + mines())
       : offer('Шахта', minePrice(), () => pick({ mine: 1 }))
     mine.disabled = full
     return menu(

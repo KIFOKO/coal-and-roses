@@ -37,6 +37,32 @@ const { pathToFileURL } = require('node:url')
       await p.click('#panel .close')
       await p.click('#speech .close')
       assert.equal(await p.evaluate(()=>landCount()-cells.size),1)
+      await p.waitForFunction(()=>groundKey && cx===mapCenter)
+      assert.ok(await p.evaluate(()=>{
+        const button = $('resultsButton')
+        const r = button.getBoundingClientRect()
+        const animations = button.getAnimations({subtree:true})
+        const hop = animations.find(a=>a.animationName==='resultsHop')
+        const shine = animations.find(a=>a.animationName==='resultsShine')
+        return Math.abs(r.x+r.width/2-mapCenter)<1 && hop && shine &&
+          hop.startTime===shine.startTime && hop.effect.getTiming().duration===shine.effect.getTiming().duration
+      }))
+      // Сравниваем непрозрачность бортика до и после показа передних крон.
+      assert.ok(await p.evaluate(()=>{
+        const copy = document.createElement('canvas')
+        copy.width = world.width
+        copy.height = world.height
+        c = copy.getContext('2d')
+        terrain(performance.now())
+        const raw = c.getImageData(0,0,copy.width,copy.height).data
+        c = ctx
+        const ground = $('ground').getContext('2d').getImageData(0,0,copy.width,copy.height).data
+        return raw.some((v,i)=>i%4===3 && v===255 && ground[i]===0)
+      }))
+      await p.mouse.click(...await p.evaluate(()=>coords(island.find(id=>available(id)&&!cells.has(id)))))
+      assert.equal(await p.locator('#action button:disabled').textContent(),'В разработке')
+      await p.click('#action button:has-text("Итоги")')
+      await p.waitForSelector('.results')
       await p.reload()
       assert.equal(await p.evaluate(()=>grade.tiles.hue),-180)
       assert.equal(await p.evaluate(()=>found.size),0)

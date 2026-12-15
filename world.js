@@ -107,22 +107,22 @@ function tree(x, y, k) {
   c.save()
   c.translate(x, y)
   c.scale(k, k)
-  diamond(4, 0, 13, '#478b45')
-  rect('#633f2c', -2, -13, 5, 15)
-  rect('#bb6b37', -2, -8, 2, 8)
+  diamond(4, 0, 13, '#2d5442')
+  rect('#473c34', -2, -13, 5, 15)
+  rect('#785438', -2, -8, 2, 8)
   for (let [a, b, r, col] of [
-    [0, -17, 13, '#165840'],
-    [-4, -23, 10, '#165840'],
-    [-2, -20, 11, '#258044'],
-    [-4, -24, 8, '#49aa39'],
-    [-6, -27, 5, '#91ce39'],
-    [6, -17, 5, '#3f9f36'],
-    [-10, -16, 3, '#83c739'],
+    [0, -17, 13, '#183f38'],
+    [-4, -23, 10, '#183f38'],
+    [-2, -20, 11, '#265743'],
+    [-4, -24, 8, '#326b50'],
+    [-6, -27, 5, '#43805a'],
+    [6, -17, 5, '#32684c'],
+    [-10, -16, 3, '#417756'],
   ]) {
     rect(col, a - r, b - r * 0.58, r * 2, r * 1.16)
     rect(col, a - r * 0.6, b - r, 1.2 * r, r * 2)
   }
-  rect('#c2e94d', -9, -30, 5, 3)
+  rect('#59895e', -9, -30, 5, 3)
   c.restore()
 }
 function starterTile(x, y, unit) {
@@ -331,6 +331,7 @@ function draw(t) {
     c = $('ground').getContext('2d')
     c.clearRect(0, 0, innerWidth, innerHeight)
     terrain(t)
+    revealFrontTrees(c)
     c = ctx
     groundKey = emerging.every(id => reveal(id,t) === 1) ? key : null
   }

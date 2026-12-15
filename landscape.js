@@ -59,6 +59,13 @@ function sceneryTile(variant) {
     diamond(x,y,5+random()*6,'#354e40')
     diamond(x-2,y-3,5,i%2 ? '#7e856b' : '#637b48')
   }
+  // Сохраняем прозрачный силуэт отдельно от земли и терриконов.
+  const trees = document.createElement('canvas')
+  trees.width = image.width
+  trees.height = image.height
+  const base = c
+  c = trees.getContext('2d')
+  c.translate(130,130)
   const count = [2,8,5,3,12,2,2,4][kind]
   for(let i=0;i<count;i++) {
     const y = (i/count-.5)*65
@@ -69,16 +76,32 @@ function sceneryTile(variant) {
     if(kind===1 || random()<.48) pine(x,y,k)
     else tree(x,y,k)
   }
+  base.drawImage(trees,-130,-130)
   c = previous
-  scenery.set(variant,image)
-  return image
+  const tile = {image,trees}
+  scenery.set(variant,tile)
+  return tile
+}
+
+const frontTrees = []
+// Координаты фона выходят за границы города. Не допускаем совпадения ID разных рядов.
+function cityAt(i,j) {
+  return i>=0 && j>=0 && i<size() && j<size() && available(i+7*j)
+}
+function revealFrontTrees(ground) {
+  // Открываем уже нарисованные кроны перед бортиком с их исходными туманом и цветом.
+  ground.save()
+  ground.globalCompositeOperation = 'destination-out'
+  for(const [trees,x,y,w,h] of frontTrees) ground.drawImage(trees,x,y,w,h)
+  ground.restore()
 }
 
 let landscapeKey
 function landscape() {
-  const key = [cx,origin,unit,innerWidth,innerHeight].join(',')
+  const key = [cx,origin,unit,innerWidth,innerHeight,landCount()].join(',')
   if (key === landscapeKey || !unit) return
   landscapeKey = key
+  frontTrees.length = 0
   const g = $('backdrop').getContext('2d')
   g.fillStyle = '#354e45'
   g.fillRect(0,0,innerWidth,innerHeight)
@@ -93,9 +116,13 @@ function landscape() {
       if(x>innerWidth+unit) break
       let hash = Math.imul(i,73856093)^Math.imul(row-i,19349663)
       hash = Math.imul(hash ^ (hash>>>16), 0x45d9f3b)
-      const image = sceneryTile((hash>>>12)%40)
+      const {image,trees} = sceneryTile((hash>>>12)%40)
       const scale = unit/128
-      g.drawImage(image,x-130*scale,y-130*scale,260*scale,210*scale)
+      const left = x-130*scale, top = y-130*scale
+      g.drawImage(image,left,top,260*scale,210*scale)
+      const j = row-i
+      if (!cityAt(i,j) && (cityAt(i-1,j) || cityAt(i,j-1) || cityAt(i-1,j-1)))
+        frontTrees.push([trees,left,top,260*scale,210*scale])
     }
   }
 }
