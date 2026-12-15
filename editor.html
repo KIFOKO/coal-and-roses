@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Реплики Розы · Уголь и розы</title>
+<style>
+@font-face { font-family: Russo; src: url(assets/RussoOne.ttf) }
+* { box-sizing: border-box }
+body { margin: auto; max-width: 1050px; padding: 18px; background: #e6f4f2; color: #233449; font: 16px/1.45 Arial,sans-serif }
+h1, h2, button, strong { font: 18px Russo,sans-serif }
+h1 { font-size: 30px; margin: 0 }
+header { display: flex; align-items: center; gap: 18px }
+img { width: 96px }
+p { margin: 6px 0 }
+nav { position: sticky; top: 0; background: #e6f4f2; padding: 12px 0; display: flex; flex-wrap: wrap; gap: 10px }
+input, button, textarea, article { border: 2px solid #233449; border-radius: 10px; padding: 10px }
+input { flex: 1; min-width: 130px; font: inherit }
+button { background: #96df75; cursor: pointer; box-shadow: 0 3px #233449 }
+article { background: #fff5d5; margin-bottom: 12px; padding: 16px }
+textarea { display: block; width: 100%; resize: vertical; font: 600 16px/1.4 Arial,sans-serif; margin: 8px 0; color: inherit }
+button[type=button] { font-size: 14px; background: #ffda84 }
+small { float: right }
+output { width: 100%; color: #146453 }
+</style>
+<header>
+  <img src="assets/guide.png" alt="">
+  <div>
+    <h1>Реплики Розы</h1>
+    <p>Измените реплики, скачайте файл и замените им <b>rosa.js</b> рядом с редактором. Обновите игру, чтобы увидеть изменения.</p>
+  </div>
+</header>
+<form>
+  <nav>
+    <input type="search" placeholder="Найти этап, место или фразу" aria-label="Поиск">
+    <button>Скачать rosa.js</button>
+    <output aria-live="polite"></output>
+  </nav>
+</form>
+<script src="rosa.js"></script>
+<script>
+const labels = {
+  dig:'Знакомство', balance:'Запас угля', mineTile:'Первый участок', firstMine:'Покупка шахты',
+  cross:'Расширение острова', income:'Пассивная добыча', level:'Шкала уровня', save:'Копим на парк',
+  parkTile:'Участок для парка', firstPark:'Покупка парка', vein:'Угольная жила', selectMine:'Выбор шахты',
+  relocate:'Перенос шахты', destination:'Выбор жилы', saveUpgrade:'Копим на улучшение',
+  upgradeTile:'Выбор шахты на жиле', upgradeAction:'Улучшение шахты', upgraded:'Вторая звезда',
+  book:'Альбом', controls:'Музыка и подсказки', growth:'Второй уровень', postcard:'Финал и открытка'
+}
+const form = document.querySelector('form')
+const search = form.querySelector('input')
+const statusLine = form.querySelector('output')
+const draft = JSON.parse(JSON.stringify(rosa))
+const rows = []
+for (const section of ['lessons','stories']) {
+  const title = document.createElement('h2')
+  title.textContent = section === 'lessons' ? 'Обучение' : 'Истории мест'
+  form.append(title)
+  for (const [key, original] of Object.entries(rosa[section])) {
+    const row = document.createElement('article')
+    row.innerHTML = '<small></small><label><strong></strong><textarea rows="3"></textarea></label><button type="button">Вернуть исходный текст</button>'
+    const label = labels[key] || key
+    row.querySelector('strong').textContent = label
+    const input = row.querySelector('textarea')
+    input.value = original
+    function sync() {
+      draft[section][key] = input.value
+      row.querySelector('small').textContent = input.value.length + ' зн.'
+      statusLine.textContent = ''
+    }
+    input.oninput = sync
+    row.querySelector('button').onclick = () => { input.value = original; sync() }
+    sync()
+    form.append(row)
+    rows.push({row, input, label})
+  }
+}
+function filter() {
+  const query = search.value.trim().toLowerCase()
+  for (const {row,input,label} of rows)
+    row.hidden = !(label+' '+input.value).toLowerCase().includes(query)
+}
+search.oninput = filter
+form.onsubmit = e => {
+  e.preventDefault()
+  const empty = rows.find(r => !r.input.value.trim())
+  if (empty) {
+    search.value = ''
+    filter()
+    empty.input.focus()
+    statusLine.textContent = 'Заполните реплику «'+empty.label+'»'
+    return
+  }
+  const link = document.createElement('a')
+  link.download = 'rosa.js'
+  link.href = URL.createObjectURL(new Blob(['const rosa = '+JSON.stringify(draft,null,2)+'\n'], {type:'text/javascript;charset=utf-8'}))
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(link.href), 5000)
+  statusLine.textContent = 'Замените файл rosa.js в папке игры скачанной копией.'
+}
+</script>
+</html>

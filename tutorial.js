@@ -1,0 +1,216 @@
+let step = 'dig'
+let focusTarget
+function guide(next, target, proceed) {
+  $('hand').hidden = true
+  step = next
+  focusTarget = target
+  requestAnimationFrame(spotlight)
+  paused = Boolean(proceed)
+  for (const drop of $('rain').getAnimations({ subtree: true })) {
+    if (paused) drop.pause()
+    else drop.play()
+  }
+  last = performance.now()
+  hover = null
+  hideHints()
+  document
+    .querySelectorAll('.focus')
+    .forEach((el) => el.classList.remove('focus'))
+  if (target) $(target).classList.add('focus')
+  $('dig').disabled = !['dig', 'save', 'saveUpgrade', 'free'].includes(step)
+  for (const id of ['album', 'sfx', 'sound', 'help'])
+    $(id).disabled = step !== 'free'
+  if (step === 'free') {
+    resetHint()
+    hideGuide()
+    return
+  }
+  $('snapshot').hidden = true
+  $('guide').hidden = false
+  $('guide').dataset.mood = 'hi'
+  const line = document.createElement('p')
+  line.textContent = rosa.lessons[next]
+  $('speech').replaceChildren(line)
+  if (proceed) $('speech').append(button('Дальше →', proceed, 'green'))
+}
+function hello() {
+  guide('dig', 'dig')
+}
+function tutorialTick() {
+  if (step === 'dig' && money >= 10) {
+    document.body.classList.remove('start')
+    document.querySelector('header').hidden = false
+    $('rate').hidden = true
+    guide('balance', 'stats', () => guide('mineTile'))
+  } else if (step === 'saveUpgrade' && money >= 40) {
+    guide('upgradeTile')
+  } else if (step === 'save' && money >= prices[0]) {
+    guide('parkTile')
+  }
+}
+function afterMine() {
+  guide('cross', null, explainIncome)
+}
+function explainIncome() {
+  $('rate').hidden = false
+  guide('income', 'digbox', () => {
+    $('xp').hidden = false
+    update()
+    guide('level', 'xp', () => guide('save', 'dig'))
+  })
+}
+function afterPark() {
+  guide('vein', null, () => guide('selectMine'))
+}
+function afterMove() {
+  guide('saveUpgrade', 'dig')
+  tutorialTick()
+}
+function afterUpgrade() {
+  guide('upgraded', null, () => {
+    $('album').hidden = false
+    guide('book', 'album', () => {
+      for (const id of ['brand', 'sfx', 'sound', 'help']) $(id).hidden = false
+      guide('controls', 'sound', () => {
+        guide('free')
+        story(0)
+      })
+    })
+  })
+}
+function allowed(id) {
+  if (!available(id) || paused || reveal(id, performance.now()) < .8) return false
+  switch (step) {
+    case 'mineTile':
+    case 'selectMine':
+      return id === 8
+    case 'parkTile':
+      return !cells.has(id)
+    case 'upgradeTile':
+    case 'destination':
+      return rich(id)
+    case 'free':
+      return true
+    default:
+      return false
+  }
+}
+
+// Показываем жест для игровых действий, включая ускорение добычи.
+const lessonTiles = { mineTile: 8, parkTile: 9, selectMine: 8, destination: 2, upgradeTile: 2 }
+function pointHand() {
+  const hand = $('hand')
+  const id = lessonTiles[step]
+  const button = focusTarget === 'dig' ? $('dig') : action.hidden ? null : action.querySelector('.green')
+  hand.hidden = paused || step === 'free' || (!button && id === undefined)
+  if (hand.hidden) return
+  let x, y
+  if (button) {
+    // Размеры до transform, чтобы не ловить начало анимации кнопки.
+    const box = button.getBoundingClientRect()
+    x = box.left + box.width / 2 + button.offsetWidth * .19
+    y = box.top + box.height / 2 + button.offsetHeight * .24
+  } else {
+    ;[x,y] = coords(id)
+    if (cells.has(id)) y -= unit * .15
+  }
+  hand.classList.toggle('choose', !button)
+  hand.classList.toggle('left', x > innerWidth - 80)
+  hand.classList.toggle('up', y > innerHeight - 80)
+  hand.style.left = x + 'px'
+  hand.style.top = y + 'px'
+}
+
+function spotlight() {
+  const shade = $('shade')
+  shade.classList.toggle('visible', step !== 'free')
+  if (!unit) return
+  pointHand()
+  if (step === 'free') return
+  // Сохраняем один круг на всю группу действий, включая меню участка.
+  let x = cx, y = cy
+  let radius = unit * 2.25
+  const area = ['dig', 'digbox'].includes(focusTarget) ? $('digbox')
+    : focusTarget === 'xp' ? $('stats') : focusTarget && $(focusTarget)
+  if (area) {
+    const rect = area.getBoundingClientRect()
+    x = rect.x + rect.width / 2
+    y = rect.y + rect.height / 2
+    radius = Math.max(Math.min(innerWidth, innerHeight) * .27, Math.hypot(rect.width, rect.height) * .62)
+    if (['album','sound'].includes(focusTarget)) {
+      x = innerWidth - Math.min(150, innerWidth * .22)
+      radius = Math.max(radius, mobile() ? 128 : 195)
+    }
+  } else if (['vein','destination','upgradeTile','upgradeAction','upgraded'].includes(step)) {
+    x += unit * 1.25
+    radius = unit * 1.82
+  } else if (step === 'growth') {
+    const points = emerging.map(coords)
+    x = points.reduce((s,p) => s+p[0],0) / points.length
+    y = points.reduce((s,p) => s+p[1],0) / points.length
+    radius = Math.max(...points.map(p => Math.hypot(p[0]-x,p[1]-y))) + unit
+  }
+  if (!action.hidden) {
+    const r = action.getBoundingClientRect()
+    radius = Math.max(radius, Math.hypot(Math.max(x-r.left,r.right-x), y-r.top) + 32)
+  }
+  shade.style.setProperty('--spot-x', x + 'px')
+  shade.style.setProperty('--spot-y', y + 'px')
+  shade.style.setProperty('--spot-r', Math.max(radius, Math.min(innerWidth,innerHeight)*.3) + 'px')
+}
+window.addEventListener('resize', () => requestAnimationFrame(spotlight))
+window.addEventListener("load", spotlight)
+
+let idleSince = 0
+let firstHintAt = null
+const hints = [$('hint'), $('hint2')]
+function hideHints() {
+  firstHintAt = null
+  for (const hint of hints) hint.hidden = true
+}
+function resetHint() {
+  idleSince = performance.now()
+  hideHints()
+}
+function suggest(now) {
+  const elapsed = now - idleSince - 14000
+  if (step !== 'free' || panel.open || choice || !action.hidden || elapsed < 0) return hideHints()
+  const empty = island.filter(id => available(id) && !cells.has(id))
+  const options = []
+  if (money >= prices[found.size]) options.push(['Открой место!', empty.filter(id => !rich(id)).concat(empty)])
+  if (mines() < tier()+2 && money >= minePrice()) options.push(['Построй шахту!', empty.filter(rich).concat(empty)])
+  if (firstHintAt === null) firstHintAt = now
+  const shown = now - firstHintAt
+  if (Math.floor(shown / 6000) % 2) options.reverse()
+  const upgrades = [...cells].filter(([,b]) => b.mine && b.mine < 3 && money >= upgradePrice(b)).map(([id]) => id)
+  if (upgrades.length) options.splice(1, 0, ['Улучши шахту!', upgrades])
+  if (!options.length) return hideHints()
+  const used = []
+  for (const hint of hints) {
+    let spot
+    while (options.length && (hint === hints[0] || shown >= 2000)) {
+      const [text, ids] = options.shift()
+      // На тесной карте поднимаем второе облако на строку выше.
+      for (const lift of [0, 60]) {
+        for (const id of ids) {
+          const [cx,cy] = coords(id)
+          const x = Math.max(80, Math.min(innerWidth-80, cx))
+          const y = Math.max(mobile()?75:105, cy - unit*(cells.has(id)?1:.48) - 44 - lift)
+          if (used.some(p => p.id === id || (Math.abs(p.x-x)<155 && Math.abs(p.y-y)<56))) continue
+          spot = { id, x, y, text, lift }
+          break
+        }
+        if (spot) break
+      }
+      if (spot) break
+    }
+    hint.hidden = !spot
+    if (!spot) continue
+    used.push(spot)
+    hint.classList.toggle('raised', !!spot.lift)
+    hint.textContent = spot.text
+    hint.style.left = spot.x + 'px'
+    hint.style.top = spot.y + 'px'
+  }
+}
+setInterval(() => suggest(performance.now()), 750)

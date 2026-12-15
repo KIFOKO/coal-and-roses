@@ -1,0 +1,382 @@
+const $ = (id) => document.getElementById(id)
+const world = $('world'),
+  ctx = world.getContext('2d')
+const sheet = new Image()
+const mineSprites = mineImages.map(src => {
+  const image = new Image()
+  image.src = src
+  return image
+})
+const tiles = new Map()
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
+let c = ctx, unit, cx, cy, lastFrame = 0
+let emerging = [], growthStart = -2000, camera, origin
+function expand(previous) {
+  emerging = island.slice(previous, landCount())
+  if (!emerging.length) return
+  growthStart = performance.now()
+  camera = {unit, origin}
+  layout()
+  camera.targetUnit = unit
+  camera.targetOrigin = origin
+}
+function reveal(id, t) {
+  const i = emerging.indexOf(id)
+  if (i < 0 || reducedMotion.matches) return 1
+  return Math.min(1, Math.max(0, (t - growthStart - 105 * i) / 680))
+}
+const mobile = () => innerWidth <= 820
+function point(x, y) {
+  return [cx + (x - y) * unit, origin + ((x + y) * unit) / 2]
+}
+function coords(id) {
+  return point(id % 7, Math.floor(id / 7))
+}
+function tile(e) {
+  const x = (e.clientX - cx) / unit,
+    y = (e.clientY - origin) / unit
+  const i = Math.round(y + x / 2),
+    j = Math.round(y - x / 2)
+  return i >= 0 && j >= 0 && i < size() && j < size() && available(i + j * 7)
+    ? i + j * 7
+    : null
+}
+function resize() {
+  world.width = innerWidth
+  world.height = innerHeight
+  camera = null
+  tiles.clear()
+  layout()
+}
+function layout() {
+  const w = innerWidth,
+    h = innerHeight
+  const side = mobile()
+    ? 0
+    : parseFloat(getComputedStyle(document.querySelector('aside')).width) + 32
+  const guideWidth = mobile() ? 0 : Math.min(338, Math.max(210,w*.2)) + w*.017 + 12
+  cx = Math.round((w - side + guideWidth) / 2)
+  cy = Math.round(mobile() ? h * 0.37 : h * 0.556)
+  unit = Math.floor(
+    Math.min(
+      (w - side - guideWidth - 14) / (Math.min(4,size()) * 2 + 0.12),
+      (mobile() ? h * 0.46 : h * 0.76) / (size() + 0.48),
+      mobile() ? w * 0.16 : w * 0.105,
+    ),
+  )
+  origin = cy - ((size() - 1) * unit) / 2
+}
+function poly(color, ...pts) {
+  c.fillStyle = color
+  c.beginPath()
+  for (let i = 0; i < pts.length; i += 2)
+    c.lineTo(Math.round(pts[i]), Math.round(pts[i + 1]))
+  c.closePath()
+  c.fill()
+}
+function rect(color, x, y, w, h) {
+  c.fillStyle = color
+  c.fillRect(Math.round(x), Math.round(y), Math.ceil(w), Math.ceil(h))
+}
+function diamond(x, y, r, color) {
+  poly(color, x - r, y, x, y - r / 2, x + r, y, x, y + r / 2)
+}
+function sprite(id, x, y, width) {
+  const s = sheet.width / 4
+  c.drawImage(
+    sheet,
+    (id % 4) * s + 3,
+    Math.floor(id / 4) * s + 3,
+    s - 6,
+    s - 6,
+    x - width / 2,
+    y - width,
+    width,
+    width,
+  )
+}
+function tree(x, y, k) {
+  c.save()
+  c.translate(x, y)
+  c.scale(k, k)
+  diamond(4, 0, 13, '#478b45')
+  rect('#633f2c', -2, -13, 5, 15)
+  rect('#bb6b37', -2, -8, 2, 8)
+  for (let [a, b, r, col] of [
+    [0, -17, 13, '#165840'],
+    [-4, -23, 10, '#165840'],
+    [-2, -20, 11, '#258044'],
+    [-4, -24, 8, '#49aa39'],
+    [-6, -27, 5, '#91ce39'],
+    [6, -17, 5, '#3f9f36'],
+    [-10, -16, 3, '#83c739'],
+  ]) {
+    rect(col, a - r, b - r * 0.58, r * 2, r * 1.16)
+    rect(col, a - r * 0.6, b - r, 1.2 * r, r * 2)
+  }
+  rect('#c2e94d', -9, -30, 5, 3)
+  c.restore()
+}
+function starterTile(x, y, unit) {
+  for (const [depth, color] of [
+    [0.31, '#70eae8'],
+    [0.27, '#633f2c'],
+    [0.22, '#ac6037'],
+    [0.14, '#dc944a'],
+    [0.07, '#528237'],
+    [0, '#e5e996'],
+    [-0.025, '#a7d955'],
+  ]) {
+    diamond(x, y + depth * unit, unit * (depth < 0 ? 0.96 : 1), color)
+  }
+}
+// Текстура каждой клетки постоянна при росте острова и смене масштаба.
+function tileImage(id) {
+  const occupied = cells.has(id)
+  const cached = tiles.get(id)
+  if (cached && cached.occupied === occupied) return cached.image
+  const image = document.createElement('canvas')
+  const unit = 160
+  image.width = 324
+  image.height = 260
+  c = image.getContext('2d')
+  const x = 162, y = 124, v = rich(id)
+  let seed = 92 + id * 139
+  const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+  starterTile(x, y, unit)
+  if (v) {
+    diamond(x, y, unit * 0.87, '#59865d')
+    diamond(x, y, unit * 0.83, '#75c993')
+  }
+  for (let f = 0; f < 125; f++) {
+    let a = (rand() - 0.5) * 0.81,
+      b = (rand() - 0.5) * 0.81
+    let X = x + (a - b) * unit,
+      Y = y + ((a + b) * unit) / 2,
+      p = Math.max(1, unit / 55)
+    rect(
+      v
+        ? f % 2
+          ? '#4eaf86'
+          : '#94db90'
+        : ['#88c841', '#bce759', '#99cd3b', '#cae961'][f % 4],
+      X,
+      Y,
+      2 * p,
+      p,
+    )
+    if (f % 9 === 1) {
+      rect('#569739', X, Y, p, p * 2)
+      rect(['#fff9c9', '#ff9040', '#fff271'][f % 3], X, Y, p * 1.6, p * 1.6)
+    }
+  }
+  if (!occupied) {
+    for (let [u, w] of [
+      [-0.48, 0],
+      [0.4, -0.05],
+      [0.21, -0.19],
+      [-0.34, 0.1],
+    ]) {
+      let k = rand()
+      if (k > 0.22)
+        tree(x + u * unit, y + w * unit, unit * (0.0028 + k * 0.006))
+    }
+    if (v) {
+      for (let [u, w, s] of [
+        [-0.14, 0.13, 0.21],
+        [0.04, 0.11, 0.32],
+        [0.19, 0.14, 0.18],
+      ])
+        sprite(14, x + u * unit, y + w * unit, s * unit)
+    } else {
+      diamond(x, y + unit * 0.055, unit * 0.116, '#689c3e88')
+      rect(
+        '#faffc9',
+        x - unit * 0.07,
+        y + unit * 0.045,
+        unit * 0.14,
+        unit * 0.027,
+      )
+      rect(
+        '#faffc9',
+        x - unit * 0.014,
+        y - unit * 0.01,
+        unit * 0.028,
+        unit * 0.14,
+      )
+    }
+  }
+  c = ctx
+  tiles.set(id, {occupied, image})
+  return image
+}
+function terrain(t) {
+  const row = id => id % 7 + Math.floor(id / 7)
+  const ids = island.slice(0, landCount()).sort((a,b) => row(a) - row(b))
+  for (const id of ids) {
+    const [x,y] = coords(id)
+    const p = reveal(id,t)
+    if (!p) continue
+    const lift = (1-p)**3 * .58 - Math.sin(Math.PI*p) * .075
+    const scale = unit * (1 - .25 * (1-p)**2)
+    c.globalAlpha = Math.min(1, p * 1.8)
+    c.drawImage(tileImage(id), x - scale*162/160, y + lift*unit - scale*124/160,
+      scale*324/160, scale*260/160)
+    if (p < 1) {
+      c.globalAlpha = .5 * Math.sin(Math.PI*p)
+      diamond(x, y + lift*unit, scale*.97, '#fff493')
+    }
+    c.globalAlpha = 1
+  }
+  if (!found.size) return
+  // Только общие грани соседних участков становятся дорогами.
+  for (const id of ids) {
+    const [x,y] = coords(id)
+    for (const dir of [-1,1]) {
+      const neighbor = id + (dir === 1 ? 1 : 7)
+      if (!available(neighbor)) continue
+      c.globalAlpha = Math.min(reveal(id,t), reveal(neighbor,t)) ** 3
+      for (const [k,color] of [[.13,'#f3db9b'],[.095,'#656e78']]) {
+        const a = unit*k
+        poly(color,x-a,y+unit/2-dir*a/2,x+a,y+unit/2+dir*a/2,
+          x+dir*unit+a,y+dir*a/2,x+dir*unit-a,y-dir*a/2)
+      }
+      for (let n=.1;n<1;n+=.17)
+        rect('#ffedc8',x+dir*n*unit,y+(1-n)*unit/2,unit*.044,1.7)
+    }
+  }
+  c.globalAlpha = 1
+}
+function label(x, y, t, col = '#ffdc54') {
+  c.font = Math.max(12, Math.min(18, unit * 0.17)) + 'px Russo, sans-serif'
+  c.textAlign = 'center'
+  c.lineJoin = 'round'
+  c.lineWidth = 4
+  c.strokeStyle = '#233449'
+  c.strokeText(t, x, y)
+  c.fillStyle = col
+  c.fillText(t, x, y)
+}
+function traffic(t) {
+  for (let k = 0; k < found.size; k++) {
+    let a = (t / (5100 + (k % 4) * 950) + k * 0.731) % 2
+    if (a > 1) a = 2 - a
+    let p = 0.5 + (k % (size() - 1)),
+      q = a * (size() - 0.35) - 0.325
+    const id = Math.floor(p) + 7 * Math.round(q)
+    const edge = k % 2 ? id : Math.round(q) + 7 * Math.floor(p)
+    const other = edge + (k % 2 ? 1 : 7)
+    if (!available(edge) || !available(other) || reveal(other,lastFrame)<1) continue
+    const [x, y] = k % 2 ? point(p, q) : point(q, p)
+    c.save()
+    c.translate(x, y)
+    c.scale(((k % 2 ? -1 : 1) * unit) / 115, unit / 115)
+    diamond(0, 0, 12, '#273748')
+    for (let j = -8; j <= 8; j += 2) {
+      rect(
+        ['#ff4838', '#fff5dc', '#ffbd23', '#36b9ed'][k % 4],
+        j,
+        j / 2 - 6,
+        3,
+        7,
+      )
+      if (Math.abs(j) < 6) rect('#214359', j, j / 2 - 9, 3, 5)
+    }
+    rect('#ffedb9', -3, -10, 7, 3)
+    rect('#142831', -6, -3, 4, 4)
+    rect('#142831', 4, 2, 4, 4)
+    c.restore()
+  }
+}
+function building(b, x, y, w) {
+  if (b.mine === 1 || b.mine === 3) {
+    const image = mineSprites[b.mine === 1 ? 0 : 1]
+    if (image.naturalWidth) return c.drawImage(image, x-w/2, y-w, w, w)
+  }
+  sprite(b.mine ? 0 : places[b.place].art, x, y, w)
+}
+let sceneTime = 0
+function draw(t) {
+  requestAnimationFrame(draw)
+  if (t - lastFrame < 39 || !sheet.naturalWidth) return
+  if (!paused) sceneTime += t - lastFrame
+  lastFrame = t
+  if (camera) {
+    const p = reducedMotion.matches ? 1 : Math.min(1, Math.max(0,(t-growthStart)/530))
+    const blend = p*p*(3-2*p)
+    unit = camera.unit + (camera.targetUnit-camera.unit)*blend
+    origin = camera.origin + (camera.targetOrigin-camera.origin)*blend
+    if (!action.hidden) positionMenu()
+    if (p === 1) camera = null
+  }
+  c.clearRect(0, 0, innerWidth, innerHeight)
+  terrain(t)
+  traffic(sceneTime)
+  for (let row = 0; row < 2 * size() - 1; row++)
+    for (let i = 0; i < size(); i++) {
+      let j = row - i
+      if (j < 0 || j >= size()) continue
+      let id = i + j * 7,
+        [x, y] = point(i, j),
+        b = cells.get(id)
+      if (!available(id) || reveal(id,t) < .75) continue
+      if (step !== 'free' && allowed(id)) {
+        const radius = unit * (0.85 + 0.04 * Math.sin(sceneTime / 230))
+        diamond(x, y, radius, '#fff49999')
+        label(x, y - unit * (b ? 1 : 0.55) + Math.sin(sceneTime / 230) * 5, '▼')
+      }
+      if (id === hover || id === selected) {
+        diamond(x, y, unit * 0.9, '#fffaba99')
+        diamond(x, y, unit * 0.84, '#ffb12255')
+        if (choice && !b) {
+          c.globalAlpha = 0.65
+          building(choice, x, y + .31*unit, unit)
+          c.globalAlpha = 1
+        }
+      }
+      if (!b) {
+        if (rich(id)) label(x, y + unit * 0.29, '×2')
+        continue
+      }
+      let w = unit * (b.mine ? 0.91 + b.mine * 0.064 : 1.04)
+      if (lastBuild === id && t - builtAt < 450)
+        w *=
+          Math.max(0.01, Math.min(1, (t - builtAt) / 230)) +
+          0.09 * Math.sin(((t - builtAt) / 450) * Math.PI)
+      diamond(x, y + 0.04 * unit, 0.78 * unit, '#3d663888')
+      building(b, x, y + 0.32 * unit, w)
+      if (b.mine) {
+        label(
+          x,
+          y + 0.29 * unit - w,
+          '★'.repeat(b.mine) + '☆'.repeat(3 - b.mine),
+        )
+        if (rich(id)) label(x, y + 0.35 * unit, '×2')
+        if (b.mine === 3) {
+          for (let i=0;i<4;i++) {
+            const p = (sceneTime/1700 + i*.25) % 1
+            const r = Math.sin(p*Math.PI)*unit*.045
+            const sx = x + Math.sin(i*4+id)*w*.45, sy = y - w*p*.85
+            diamond(sx,sy,r,'#fff78b')
+            rect('#fff',sx-1,sy-r,2,r*2)
+          }
+        }
+        if (b.mine !== 2) continue
+        let a = sceneTime / 370
+        c.save()
+        c.translate(x + w * 0.02, y + 0.32 * unit - w * 0.86)
+        c.rotate(a)
+        for (let m = 0; m < 3; m++) {
+          c.rotate(Math.PI / 3)
+          rect('#ffbb48', -0.072 * w, -1, 0.144 * w, 2)
+        }
+        c.restore()
+      }
+    }
+}
+sheet.onload = () => {
+  resize()
+  requestAnimationFrame(draw)
+}
+sheet.src = SHEET_URL
+window.addEventListener('resize', resize)

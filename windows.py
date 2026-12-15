@@ -1,0 +1,24 @@
+"""Сборка переносимой версии из каталога игры, без внешних пакетов."""
+from pathlib import Path
+from zipfile import ZipFile, ZIP_DEFLATED
+
+root = Path(__file__).resolve().parent
+archive = root / 'Coal-and-Roses-Windows.zip'
+entry = (root / 'index.html').read_text(encoding='utf-8')
+with ZipFile(archive, 'w', ZIP_DEFLATED) as out:
+    out.writestr('Играть.html', entry.replace('<title>', '<base href="game/" />\n  <title>'))
+    for name in ['style.css', 'game.js', 'data.js', 'tutorial.js', 'effects.js',
+                 'world.js', 'sound.js', 'rosa.js', 'CREDITS.md']:
+        out.write(root / name, 'game/' + name)
+    for asset in sorted((root / 'assets').iterdir()):
+        if asset.suffix in {'.jpg', '.png', '.ttf', '.js', '.txt'}:
+            out.write(asset, 'game/assets/' + asset.name)
+    out.writestr('Прочти меня.txt', (
+        'Уголь и розы · Донецк\r\n\r\n'
+        'Выберите «Извлечь всё» в Проводнике и откройте «Играть.html» из распакованной папки.\r\n'
+        'Подойдёт современный Edge, Chrome или Firefox. Интернет не нужен.\r\n'
+        'Оставьте папку game рядом с игрой. Для полного экрана нажмите F11.\r\n'
+        'Соберите 12 мест и сохраните открытку. При обновлении страницы прогресс сбросится.\r\n'
+        'Авторы и лицензии указаны в game/CREDITS.md.\r\n'
+    ).encode('utf-8-sig'))
+print(archive)

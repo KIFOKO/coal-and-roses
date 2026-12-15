@@ -1,0 +1,621 @@
+function background(name, url) {
+  const data = atob(url.split(',')[1])
+  const bytes = new Uint8Array(data.length)
+  for (let i = 0; i < data.length; i++) bytes[i] = data.charCodeAt(i)
+  const src = URL.createObjectURL(new Blob([bytes], { type: 'image/png' }))
+  document.body.style.setProperty(name, 'url(' + src + ')')
+}
+background('--lake', LAKE_URL)
+background('--sheet', SHEET_URL)
+const panel = $('panel'),
+  action = $('action')
+let toastTimer,
+  audio,
+  music,
+  won = false
+const fmt = (n) => Math.floor(n).toLocaleString('ru-RU')
+function art(i) {
+  return '<i data-art="' + i + '"></i>'
+}
+function paintIcons() {
+  document.querySelectorAll('i[data-art]').forEach((el) => {
+    const n = +el.dataset.art
+    el.style.backgroundPosition =
+      ((n % 4) * 100) / 3 + '% ' + (Math.floor(n / 4) * 100) / 3 + '%'
+  })
+}
+function note(freq = 440, length = 0.09, delay = 0) {
+  if (!music) return
+  const o = audio.createOscillator(),
+    g = audio.createGain(),
+    t = audio.currentTime + delay
+  o.frequency.value = freq
+  o.type = 'triangle'
+  g.gain.setValueAtTime(0.085, t)
+  g.gain.exponentialRampToValueAtTime(0.001, t + length)
+  o.connect(g).connect(audio.destination)
+  o.start(t)
+  o.stop(t + length)
+}
+let beat = 0,
+  tune
+$('sound').setAttribute('aria-pressed', 'false')
+$('sound').onclick = () => {
+  audio ??= new AudioContext()
+  audio.resume()
+  music = !music
+  $('sound').setAttribute('aria-pressed', String(music))
+  $('sound').ariaLabel = music ? 'Выключить музыку' : 'Включить музыку'
+  clearInterval(tune)
+  if (music) {
+    note(660)
+    tune = setInterval(() => {
+      const f = [
+        330, 392, 494, 587, 523, 494, 392, 294, 262, 330, 392, 494, 440, 392,
+        330, 294,
+      ][beat++ % 16]
+      note(f, 0.45)
+      if (beat % 4 === 1) note(f / 2, 1.15)
+    }, 480)
+  }
+}
+function toast(text) {
+  $('toast').textContent = text
+  $('toast').hidden = false
+  clearTimeout(toastTimer)
+  toastTimer = setTimeout(() => ($('toast').hidden = true), 2500)
+}
+function progressWidth() {
+  const t = tier()
+  if (t === 4) return 100
+  return (
+    (100 * (found.size - thresholds[t])) /
+    (thresholds[t + 1] - thresholds[t])
+  )
+}
+function update() {
+  const t = tier(),
+    n = found.size
+  $('coal').textContent = fmt(money)
+  $('rate').textContent =
+    '+' + rate().toFixed(1).replace(/\.0$/, '').replace('.', ',') + ' / сек'
+  $('power').textContent = '+' + power()
+  $('tool').textContent = tools[t]
+  $('count').textContent = n + '/12'
+  if (!flight && !$('xp').hidden) {
+    $('level').textContent = t + 1
+    $('progress').textContent =
+      t === 4 ? 'Макс.' : 'Ещё ' + (thresholds[t + 1] - n)
+    $('bar').style.width = progressWidth() + '%'
+  }
+}
+let last = performance.now()
+function tick() {
+  const now = performance.now()
+  if (!paused) money += (rate() * (now - last)) / 1000
+  last = now
+  tutorialTick()
+  update()
+}
+setInterval(tick, 200)
+$('dig').onclick = (e) => {
+  const n = power()
+  money += n
+  update()
+  play('dig')
+  burst()
+  tutorialTick()
+  const f = document.createElement('span')
+  f.className = 'float'
+  f.textContent = '+' + n
+  const box = $('dig').getBoundingClientRect()
+  f.style.left = box.left + box.width * 0.3 + Math.random() * 30 + 'px'
+  f.style.top = box.top + 'px'
+  document.body.append(f)
+  setTimeout(() => f.remove(), 780)
+}
+function button(text, fn, cls = '') {
+  const el = document.createElement('button')
+  el.className = cls
+  el.innerHTML = text
+  el.onclick = fn
+  return el
+}
+function closeBtn(parent, fn) {
+  const b = button('×', fn, 'close')
+  b.setAttribute('aria-label', 'Закрыть')
+  parent.append(b)
+}
+function hideGuide() {
+  $('snapshot').hidden = true
+  $('guide').hidden = true
+  $('help').hidden = false
+}
+function say(html, id = null) {
+  const s = $('speech')
+  $('snapshot').hidden = true
+  $('guide').dataset.mood =
+    id === null
+      ? 'hi'
+      : found.size === 12
+        ? 'win'
+        : hearts.has(id)
+          ? 'heart'
+          : 'new'
+  s.innerHTML = html
+  closeBtn(s, hideGuide)
+  $('guide').hidden = false
+  $('help').hidden = true
+}
+function modal(title) {
+  panel.classList.remove('gallery')
+  panel.onkeydown = null
+  panel.innerHTML = '<h2>' + title + '</h2>'
+  closeBtn(panel, () => panel.close())
+  if (!panel.open) panel.showModal()
+}
+panel.onclick = (e) => {
+  if (e.target === panel && e.clientY < panel.getBoundingClientRect().top)
+    panel.close()
+}
+function story(id) {
+  const p = places[id]
+  say('<h2>' + p.name + '</h2><p></p>', id)
+  $('speech').querySelector('p').textContent = rosa.stories[p.name]
+  const s = $('speech')
+  const snapshot = $('snapshot')
+  snapshot.hidden = false
+  snapshot.firstElementChild.src = 'assets/' + p.photo + '.jpg'
+  snapshot.firstElementChild.alt = 'Смотреть фотографии · ' + p.name
+  snapshot.onclick = () => gallery(p)
+  const fav = button('', () => {
+    hearts.has(id) ? hearts.delete(id) : hearts.add(id)
+    refresh()
+    play('open')
+  })
+  function refresh() {
+    $('guide').dataset.mood = hearts.has(id)
+      ? 'heart'
+      : found.size === 12
+        ? 'win'
+        : 'new'
+    fav.textContent = hearts.has(id) ? '♥ В избранном' : '♡ В избранное'
+  }
+  refresh()
+  s.append(fav)
+  if (found.size === 12) s.append(button('Итоги и открытка', finish, 'green'))
+}
+function gallery(p) {
+  modal(p.name)
+  panel.classList.add('gallery')
+  const photo = document.createElement('img')
+  photo.className = 'photo'
+  let index = 0
+  const files = [p.photo, ...p.extra]
+  const count = document.createElement('p')
+  function slide(delta) {
+    index = (index + delta + files.length) % files.length
+    photo.src = 'assets/' + files[index] + '.jpg'
+    photo.alt = p.name + ' · ' + (index + 1)
+    count.innerHTML =
+      index +
+      1 +
+      ' / ' +
+      files.length +
+      ' · Архив Wikimedia Commons · <a href="CREDITS.md" target="_blank">Авторы</a>'
+    photo.animate(
+      [
+        { opacity: 0.35, transform: 'translateX(' + delta * 18 + 'px)' },
+        { opacity: 1, transform: 'none' },
+      ],
+      240,
+    )
+    play('scroll')
+  }
+  const prev = button('‹', () => slide(-1), 'prev')
+  const next = button('›', () => slide(1), 'next')
+  prev.ariaLabel = 'Предыдущее фото'
+  next.ariaLabel = 'Следующее фото'
+  panel.append(prev, photo, next, count)
+  panel.onkeydown = (e) => {
+    if (e.key === 'ArrowLeft') slide(-1)
+    if (e.key === 'ArrowRight') slide(1)
+  }
+  slide(0)
+}
+function cancel() {
+  $('placement').hidden = true
+  choice = selected = hover = null
+  action.hidden = true
+}
+function positionMenu() {
+  if (action.hidden) return
+  const [x, y] = selected === null ? [cx, cy] : coords(selected)
+  const width = mobile() ? 94 : 126
+  const left = 5,
+    right = mobile() ? innerWidth - 5 : document.querySelector('aside').getBoundingClientRect().left - 8
+  const gap = Math.min(unit * 1.65, right - left - 2 * width)
+  const nearEdge = Math.min(x - left, right - x) < width + gap / 2
+  action.classList.toggle('edge', nearEdge)
+  action.style.setProperty(
+    '--caption',
+    Math.min(115, Math.max(38, unit * 0.85)) + 'px',
+  )
+  action.style.setProperty('--gap', Math.max(0, gap) + 'px')
+  const half = action.offsetWidth / 2
+  action.style.left = Math.max(left + half, Math.min(right - half, x)) + 'px'
+  action.style.top =
+    Math.max(
+      mobile() ? 128 : 156,
+      Math.min(
+        nearEdge ? y - unit * 0.5 - 42 : y,
+        innerHeight - (mobile() ? 180 : 90),
+      ),
+    ) + 'px'
+}
+window.addEventListener('resize', positionMenu)
+function menu(title, ...buttons) {
+  if (step === 'free') hideGuide()
+  hideHints()
+  action.innerHTML = '<div>' + title + '</div>'
+  action.append(...buttons)
+  if (step === 'free') {
+    const close = button('×', cancel, 'dismiss')
+    close.ariaLabel = 'Отмена'
+    action.append(close)
+  }
+  action.hidden = false
+  positionMenu()
+  if (step !== 'free') spotlight()
+}
+function check(id, price) {
+  if (money >= price) return true
+  play('error')
+  shortage(id, price - Math.floor(money))
+  return false
+}
+function pick(b) {
+  if (b.mine && mines() >= tier() + 2) {
+    toast(
+      tier() === 4
+        ? 'Все шахты построены'
+        : 'Повышай уровень города, чтобы строить больше шахт',
+    )
+    return
+  }
+  if (!b.mine && b.place !== found.size) return
+  choice = b
+  build(selected)
+}
+function placement(title) {
+  hideGuide()
+  action.hidden = true
+  $('placement').hidden = false
+  $('placement').textContent = title + ' · Выбери участок '
+  $('placement').append(button('×', cancel))
+}
+function move(id) {
+  selected = id
+  choice = { ...cells.get(id), from: id }
+  action.hidden = true
+  if (step === 'relocate')
+    guide('destination')
+  else placement('Бесплатный перенос')
+}
+function build(id) {
+  if (cells.has(id)) {
+    toast('Участок занят')
+    return
+  }
+  tick()
+  const previous = landCount()
+  const moving = choice.from !== undefined,
+    old = tier(),
+    b = { ...choice }
+  if (moving) {
+    cells.delete(b.from)
+    delete b.from
+  } else {
+    const price = b.mine ? minePrice() : prices[found.size]
+    if (!check(id, price)) {
+      if (!action.hidden) choice = null
+      return
+    }
+    money -= price
+    if (b.mine) b.order = mines() + 1
+    else found.add(b.place)
+  }
+  cells.set(id, b)
+  lastBuild = id
+  builtAt = performance.now()
+  cancel()
+  if (step === 'free') hideGuide()
+  if (!moving) expand(previous)
+  resetHint()
+  if (tier() !== old) {
+    if (tier() > 1) toast('Уровень ' + (tier() + 1) + ' · ' + tools[tier()] + ' · Новые участки!')
+    note(784, 0.4, 0.22)
+  }
+  if (!moving && !b.mine) award(id, old)
+  update()
+  play(moving || b.mine ? 'build' : 'open')
+  if (moving) {
+    if (step === 'destination') afterMove()
+    return
+  }
+  if (step === 'firstMine') return afterMine()
+  if (step === 'firstPark') return afterPark()
+  if (!b.mine) {
+    if (found.size === 2) {
+      guide('growth', null, () => {
+        guide('free')
+        story(b.place)
+      })
+    } else if (found.size < 12) story(b.place)
+    if (found.size === 12 && !won) {
+      won = true
+      guide('postcard',
+        'album',
+        () => {
+          guide('free')
+          story(b.place)
+        },
+      )
+      confetti()
+    }
+  }
+}
+function inspect(id) {
+  play('select')
+  cancel()
+  selected = id
+  const b = cells.get(id)
+  if (step === 'mineTile') {
+    guide('firstMine')
+    return menu(
+      'Свободный участок',
+      button('Шахта<br>10 угля', () => pick({ mine: 1 }), 'green'),
+    )
+  }
+  if (step === 'parkTile') {
+    guide('firstPark')
+    return menu(
+      'Первое место',
+      button('Парк<br>25 угля', () => pick({ place: 0 }), 'green'),
+    )
+  }
+  if (step === 'selectMine') {
+    guide('relocate')
+    const upgrade = button('Улучшить<br>40 угля')
+    upgrade.disabled = true
+    return menu(
+      'Шахта ★',
+      upgrade,
+      button('Перенести', () => move(id), 'green'),
+    )
+  }
+  if (step === 'upgradeTile') {
+    guide('upgradeAction')
+    return menu('Шахта ★', button('Улучшить<br>40 угля', () => upgradeMine(id), 'green'))
+  }
+  const transfer = button('Перенести', () => move(id))
+  if (!b) {
+    const full = mines() >= tier() + 2
+    const mine = button(
+      'Шахта<br>' + (full ? 'Лимит ' + mines() + '/' + mines() : fmt(minePrice()) + ' угля'),
+      () => pick({ mine: 1 }),
+    )
+    mine.disabled = full
+    mine.classList.toggle('green', !full && money >= minePrice())
+    return menu(
+      rich(id) ? 'Угольная жила ×2' : 'Свободный участок',
+      mine,
+      button(
+        found.size === 12
+          ? 'Итоги'
+          : 'Места<br>' + fmt(prices[found.size]) + ' угля',
+        () => collection(true),
+        money >= prices[found.size] ? 'green' : '',
+      ),
+    )
+  }
+  if (!b.mine)
+    return menu(
+      places[b.place].name,
+      button('Фото и факт', () => {
+        cancel()
+        story(b.place)
+      }),
+      transfer,
+    )
+  const cost = upgradePrice(b)
+  const upgrade = button(
+    b.mine === 3 ? 'Максимум' : 'Улучшить<br>' + fmt(cost) + ' угля',
+    () => upgradeMine(id),
+    'green',
+  )
+  upgrade.disabled = b.mine === 3
+  menu(
+    'Шахта ' + '★'.repeat(b.mine) + ' · База ' + yieldOf(id, b.mine) + '/с',
+    upgrade,
+    transfer,
+  )
+}
+function upgradeMine(id) {
+  const b = cells.get(id)
+  if (b.mine >= 3) return
+  const cost = upgradePrice(b)
+  tick()
+  if (!check(id, cost)) return
+  money -= cost
+  b.mine++
+  cancel()
+  resetHint()
+  upgradeEffect(id, b.mine)
+  play('upgrade')
+  update()
+  if (step === 'upgradeAction') afterUpgrade()
+}
+world.onpointermove = (e) => {
+  const id = tile(e)
+  hover = allowed(id) ? id : null
+  world.style.cursor = hover === null ? 'default' : 'pointer'
+}
+world.onpointerleave = () => (hover = null)
+world.onclick = (e) => {
+  const id = tile(e)
+  if (!allowed(id)) {
+    if (step === 'free') {
+      cancel()
+      hideGuide()
+    }
+    return
+  }
+  if (choice) build(id)
+  else inspect(id)
+}
+$('album').onclick = () => {
+  cancel()
+  collection(false)
+}
+function collection(shop) {
+  if (found.size === 12 && shop) {
+    finish()
+    return
+  }
+  modal(
+    shop
+      ? 'Выбери место · ' + fmt(prices[found.size]) + ' угля'
+      : 'Альбом · ' + found.size + ' из 12',
+  )
+  panel.insertAdjacentHTML(
+    'beforeend',
+    '<p>' +
+      (shop
+        ? 'Каждое новое место даёт +10% к базовой добыче и приближает расширение города.'
+        : 'Открывай места и отмечай любимые сердечком для открытки.') +
+      '</p>',
+  )
+  const grid = document.createElement('div')
+  grid.className = 'grid'
+  panel.append(grid)
+  places.forEach((p, id) => {
+    const open = found.has(id)
+    const b = button(
+      art(p.art) +
+        '<span>' +
+        (hearts.has(id) ? '♥ ' : open ? '✓ ' : '') +
+        p.name +
+        '</span>',
+      () => {
+        panel.close()
+        if (open) {
+          cancel()
+          story(id)
+        } else pick({ place: id })
+      },
+      open ? 'green' : shop && id === found.size ? 'nextPlace' : 'lock',
+    )
+    b.disabled = !open && (!shop || id !== found.size)
+    grid.append(b)
+  })
+  paintIcons()
+  if (found.size === 12) panel.append(button('Моя открытка', finish, 'green'))
+}
+function finish() {
+  modal('Донецк собран!')
+  panel.insertAdjacentHTML('beforeend', art(15))
+  paintIcons()
+  const names = [...hearts].map((i) => places[i].name)
+  panel.insertAdjacentHTML(
+    'beforeend',
+    '<p>12 из 12 мест · Уровень 5</p><p>' +
+      (names.length
+        ? '♥ ' + names.join(' · ')
+        : 'Отметь любимые места в альбоме или сохрани весь город.') +
+      '</p>',
+  )
+  panel.append(
+    button('Сохранить PNG', postcard, 'green'),
+    button('Альбом', () => collection(false)),
+    button('В город', () => panel.close()),
+  )
+}
+function postcard() {
+  const pic = document.createElement('canvas')
+  pic.width = 1300
+  pic.height = 1040
+  const g = pic.getContext('2d')
+  const lake = new Image()
+  lake.onload = () => {
+    g.drawImage(lake, 0, 0, 1300, 790)
+    const w = unit * (size() * 2 + 0.28),
+      h = w * 0.58
+    g.drawImage(world, cx - w / 2, cy - h / 2, w, h, 50, 80, 1200, 696)
+    g.fillStyle = '#fff3d4'
+    g.fillRect(0, 790, 1300, 250)
+    g.fillStyle = '#20334b'
+    g.textAlign = 'center'
+    g.font = '46px Russo'
+    g.strokeStyle = '#fff5d5'
+    g.lineWidth = 7
+    g.strokeText('Мой Донецк  •  Уголь и розы', 650, 64)
+    g.fillText('Мой Донецк  •  Уголь и розы', 650, 64)
+    g.font = '28px Russo'
+    g.fillText(hearts.size ? 'Мои любимые места' : 'Моя коллекция', 650, 837)
+    g.font = '23px Russo'
+    ;[...(hearts.size ? hearts : found)].forEach((id, i) =>
+      g.fillText(
+        places[id].name,
+        650 +
+          430 *
+            ((i % 3) -
+              (Math.min(3, (hearts.size || 12) - 3 * Math.floor(i / 3)) - 1) /
+                2),
+        882 + 40 * Math.floor(i / 3),
+        410,
+      ),
+    )
+    const link = document.createElement('a')
+    link.download = 'Мой Донецк.png'
+    link.href = pic.toDataURL()
+    link.click()
+  }
+  lake.src = LAKE_URL
+}
+function confetti() {
+  for (let i = 0; i < 60; i++) {
+    const bit = document.createElement('div')
+    bit.style.cssText =
+      'position:fixed;pointer-events:none;width:9px;height:13px;top:-18px;left:' +
+      Math.random() * 100 +
+      '%;background:' +
+      ['#ff5954', '#ffc843', '#fefbec', '#66dc67'][i % 4]
+    document.body.append(bit)
+    bit.animate(
+      [
+        { transform: 'translateY(0)' },
+        { transform: 'translateY(110vh) rotate(680deg)' },
+      ],
+      { duration: 1800 + Math.random() * 1800 },
+    ).onfinish = () => bit.remove()
+  }
+}
+$('help').onclick = () => {
+  modal('Как собрать Донецк')
+  panel.insertAdjacentHTML(
+    'beforeend',
+    '<p>Нажимай на уголь для добычи. Выбери пустой участок, чтобы построить шахту или открыть «Места». Шахты работают сами, а на жилах ×2 приносят вдвое больше. Нажми на шахту для улучшения до трёх звёзд.</p><p>Места открываются по порядку. После 2, 5, 8 и 12 открытий растут карта, сила клика и лимит шахт. Перенос бесплатный.</p><p>Выбери «Фото и факт» в меню здания, чтобы увидеть фото и добавить место в избранное. Собери 12 мест и скачай открытку из альбома.</p><p>Это миниатюра с архивными снимками. При перезагрузке игра начнётся заново.</p>',
+  )
+  panel.append(button('Продолжить', () => panel.close(), 'green'))
+}
+document.addEventListener('keydown', (e) => {
+  if (step === 'free' && e.key === 'Escape' && !panel.open) {
+    cancel()
+    hideGuide()
+  }
+})
+paintIcons()
+update()
+hello()
+setTimeout(() => $('intro').remove(), 2100)

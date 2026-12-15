@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ru">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Уголь и розы · Донецк</title>
+  <link rel="stylesheet" href="style.css" />
+  <body class="start">
+    <canvas
+      id="world"
+      aria-label="Город. Выберите участок для строительства"
+    ></canvas>
+    <header hidden>
+      <div id="brand" hidden class="box">
+        <i data-art="15"></i>
+        <div>Уголь и розы<small>Д О Н Е Ц К</small></div>
+      </div>
+      <div id="stats" class="box">
+        <i data-art="14"></i>
+        <div><strong id="coal">0</strong><small id="rate">+0 / сек</small></div>
+        <div class="xp" id="xp" hidden>
+          <div>Уровень <span id="level">1</span> <b id="progress"></b></div>
+          <div class="track"><div id="bar"></div></div>
+        </div>
+      </div>
+      <button id="album" hidden class="box" title="Открыть альбом">
+        <svg viewBox="0 0 24 24">
+          <path d="M4 3h7l2 2 2-2h6v17h-6l-2 2-2-2H4zM13 5v16M1 6v12" /></svg
+        ><span>Альбом</span><b id="count"></b>
+      </button>
+      <button
+        id="sfx"
+        class="box"
+        hidden
+        aria-label="Выключить эффекты"
+        aria-pressed="true"
+      >
+        🔊
+      </button>
+      <button id="sound" hidden class="box" aria-label="Включить музыку">
+        ♫
+      </button>
+    </header>
+    <aside>
+      <section class="box" id="digbox">
+        <div id="rain"></div>
+        <h2>Добыча угля</h2>
+        <button id="dig" aria-label="Добыть уголь">
+          <i data-art="14"></i><span id="power"></span>
+        </button>
+        <div id="tool"></div>
+      </section>
+    </aside>
+    <div id="hint" class="hint" hidden></div>
+    <div id="hint2" class="hint" hidden></div>
+    <div id="shade" aria-hidden="true"></div>
+    <div id="hand" hidden aria-hidden="true">
+      <svg viewBox="0 0 52 60" stroke-linecap="round" stroke-linejoin="round">
+        <g class="finger">
+          <path d="M10 28V8a5 5 0 0 1 10 0v19"/>
+          <path class="shade" d="M17 9v17"/>
+        </g>
+        <path d="M10 22v8l-2-2c-4-4-10 1-6 7l12 14h25q7-8 7-17v-6a5 5 0 0 0-9-3v-2a5 5 0 0 0-9-2 5 5 0 0 0-8-2v-3"/>
+        <path class="shade" d="M42 28q1 10-6 17H16"/>
+        <path fill="none" d="M20 17v6m8-4v5m9-1v4"/>
+        <rect x="13" y="47" width="28" height="10" rx="4" fill="#ffc14a"/>
+        <path stroke="white" d="M18 51h9"/>
+      </svg>
+    </div>
+    <div id="guide">
+      <img id="girl" alt="Гид Роза" src="assets/guide.png" />
+      <button id="snapshot" hidden><img alt="" /></button>
+      <div id="speech" aria-live="polite" class="box"></div>
+    </div>
+    <button id="help" hidden class="box" aria-label="Как играть">?</button>
+    <div id="placement" hidden></div>
+    <div id="action" hidden></div>
+    <div id="toast" role="status" hidden></div>
+    <dialog id="panel" class="box"></dialog>
+    <div id="intro">
+      <div></div>
+      <div></div>
+    </div>
+    <script src="assets/art.js"></script>
+    <script src="rosa.js"></script>
+    <script src="data.js"></script>
+    <script src="assets/mines.js"></script>
+    <script src="world.js"></script>
+    <script src="assets/audio.js"></script>
+    <script src="sound.js"></script>
+    <script src="effects.js"></script>
+    <script src="tutorial.js"></script>
+    <script src="game.js"></script>
+  </body>
+</html>
