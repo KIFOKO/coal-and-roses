@@ -41,9 +41,11 @@ function developMines() {
 }
 debug.onclick = () => {
   if (won || panel.open) return
+  const oldPower = power()
   const target = thresholds[tier()+1]
   $('skip').click()
   flight = 0
+  pendingLevel = false
   const previous = landCount()
   if (!mines()) autoBuild(true)
   while (found.size<target) {
@@ -53,9 +55,11 @@ debug.onclick = () => {
   developMines()
   simulateMining(0,5)
   expand(previous)
+  syncCitySound()
   resetHint()
   update()
   checkVictory()
   debug.hidden = won
-  if (!won) toast('Уровень '+(tier()+1)+' · '+tools[tier()])
+  levelEffect(oldPower)
+  celebrateXP()
 }

@@ -31,6 +31,19 @@ function simulate() {
       assert.ok(veins.slice(0, tier() + 1).every(available))
     }
   }
+  // Даже если доход шахт уже превысил минимум инструмента, клик должен усилиться.
+  for (const n of thresholds.slice(1)) {
+    found.clear()
+    for (let i=0;i<n-1;i++) found.add(i)
+    for (let count=1;count<=tier()+2;count++) {
+      cells.clear()
+      for (let i=0;i<count;i++) cells.set(veins[i] ?? 8,{mine:3})
+      const before = power()
+      found.add(n-1)
+      assert.ok(power()>before)
+      found.delete(n-1)
+    }
+  }
   for (const cps of [0, 1, 3]) {
     cells.clear()
     found.clear()

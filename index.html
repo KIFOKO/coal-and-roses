@@ -10,6 +10,7 @@
     <section id="main-menu" aria-labelledby="menu-title">
       <div class="menu-audio" role="group" aria-label="Звук и музыка">
         <button id="menu-sfx" type="button" class="box" aria-pressed="true" aria-label="Выключить эффекты" title="Выключить эффекты">🔊</button>
+        <button id="menu-city-sound" type="button" class="box" aria-pressed="false" aria-label="Включить звуки города">🏙</button>
         <button id="menu-music" type="button" class="box" aria-pressed="true" aria-label="Выключить музыку" title="Выключить музыку">♫</button>
       </div>
       <div class="menu-shell">
@@ -23,16 +24,16 @@
         <button id="menu-play" type="button"><span aria-hidden="true">▶</span> Играть</button>
         <button id="menu-about" type="button" aria-expanded="false" aria-controls="menu-info">Об игре</button>
         <div id="menu-info" hidden>
-          <p>Добывай уголь, строй город и вместе с Розой открой 12 мест Донбасса. Собери любимые места на своей открытке!</p>
+          <p>Добывай уголь, строй город и с пятью гидами открой 12 мест Донбасса. Собери любимые места на своей открытке!</p>
         </div>
       </div>
       <div class="menu-bottom">12 МЕСТ · ОДИН ГОРОД · ТВОЯ ИСТОРИЯ</div>
 
       <div class="menu-companion">
-        <div id="rosa-greeting" aria-live="polite">Привет! Построим город вместе?</div>
-        <button id="menu-rosa-button" type="button" aria-label="Поговорить с Розой">
-          <img class="menu-rosa" src="assets/guide.png" alt="Роза" />
-          <span class="rosa-name">Роза <span aria-hidden="true">✦</span></span>
+        <div id="rosa-greeting" aria-live="polite">Начнём с угля и железа? Так росла Юзовка.</div>
+        <button id="menu-rosa-button" type="button" aria-label="Познакомиться со следующим гидом">
+          <img class="menu-rosa" src="assets/hughes.png" alt="Джон Юз" />
+          <span class="rosa-name">Джон Юз <span aria-hidden="true">✦</span></span>
         </button>
       </div>
     </section>
@@ -83,6 +84,7 @@
           >
             🔊
           </button>
+          <button id="city-sound" hidden class="box" aria-label="Включить звуки города" title="Включить звуки города" aria-pressed="false">🏙</button>
           <button id="sound" hidden class="box" aria-label="Включить музыку">
             ♫
           </button>
@@ -94,6 +96,7 @@
             <i data-art="14"></i><span id="power"></span>
           </button>
           <div id="tool"></div>
+          <div id="gain" role="status" hidden></div>
         </div>
       </section>
     </aside>
@@ -118,7 +121,7 @@
     <div id="guide">
       <img id="girl" alt="Гид Роза" src="assets/guide.png" />
       <button id="snapshot" hidden><img alt="" /></button>
-      <div id="speech" aria-live="polite" class="box"></div>
+      <div id="speech" data-name="Роза" aria-live="polite" class="box"></div>
     </div>
     <button id="help" hidden class="box" aria-label="Как играть">?</button>
     <div id="placement" hidden></div>
@@ -133,6 +136,7 @@
     <script src="rosa.js"></script>
     <script src="data.js"></script>
     <script src="assets/mines.js"></script>
+    <script src="assets/slab.js"></script>
     <script src="landscape.js"></script>
     <script src="world.js"></script>
     <script src="assets/audio.js"></script>

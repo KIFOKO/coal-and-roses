@@ -1,6 +1,7 @@
 // Одинаковые фильтры для сцены и экспорта. Нейтральный слой не требует фильтра.
 const neutralGrade = { hue: 0, saturation: 100, light: 100, contrast: 100 }
 let grade = structuredClone(defaultGrade)
+let comparing = false
 function colorFilter({hue,saturation,light,contrast}) {
   if (!hue && saturation===100 && light===100 && contrast===100) return 'none'
   return 'hue-rotate('+hue+'deg) saturate('+saturation+'%) brightness('+light+'%) contrast('+contrast+'%)'
@@ -83,6 +84,42 @@ for (const [group,title] of Object.entries({
     sync()
   }
 }
+const shadowPanel = document.createElement('details')
+shadowPanel.innerHTML = '<summary>Тени спрайтов</summary><select aria-label="Спрайт для тени" id="shadow-sprite"></select>'
+$('sliders').append(shadowPanel)
+const selector = $('shadow-sprite')
+for (const n of [1,2,3]) selector.add(new Option('Шахта ' + '★'.repeat(n), 'mine'+n))
+for (const p of places) selector.add(new Option(p.name,p.slug))
+const syncShadows = []
+for (const [field,title,min,max] of [
+  ['x','Сдвиг X',-60,60], ['y','Сдвиг Y',-60,60], ['width','Ширина',10,160],
+  ['height','Глубина',5,130], ['skew','Наклон',-100,100], ['opacity','Плотность',0,100],
+]) {
+  const label = document.createElement('label')
+  label.innerHTML = title+'<input type="range"><output></output>'
+  shadowPanel.append(label)
+  const input = label.querySelector('input')
+  input.id = 'shadow-'+field
+  input.min = min
+  input.max = max
+  for (const [key,shadow] of Object.entries(grade.shadows)) {
+    const value = savedGrade?.shadows?.[key]?.[field]
+    if (Number.isFinite(value) && value>=min && value<=max) shadow[field] = value
+  }
+  const sync = () => {
+    input.value = grade.shadows[selector.value][field]
+    label.lastChild.value = input.value+'%'
+  }
+  input.oninput = () => {
+    grade.shadows[selector.value][field] = input.valueAsNumber
+    sync()
+    gradeStatus.textContent = 'Изменения не сохранены'
+  }
+  syncShadows.push(sync)
+  controls.push(sync)
+  sync()
+}
+selector.onchange = () => syncShadows.forEach(sync=>sync())
 applyGrade()
 dockGrade.onclick = () => inspector.classList.toggle('right')
 closeGrade.onclick = () => { inspector.hidden = true }
@@ -99,6 +136,7 @@ resetGrade.onclick = () => {
   gradeStatus.textContent = 'Исходные значения · нажмите «Сохранить» для записи'
 }
 function compareOriginal() {
+  comparing = true
   const current = grade
   grade = {scene:{fog:0,vignette:0,bloom:0},background:neutralGrade,tiles:neutralGrade,buildings:neutralGrade,menu:neutralGrade}
   applyGrade()
@@ -109,9 +147,13 @@ compareGrade.onpointerdown = e => {
   compareGrade.setPointerCapture(e.pointerId)
   compareOriginal()
 }
-compareGrade.onlostpointercapture = applyGrade
+function endCompare() {
+  comparing = false
+  applyGrade()
+}
+compareGrade.onlostpointercapture = endCompare
 compareGrade.onkeydown = e => { if(e.key===' ') compareOriginal() }
-compareGrade.onkeyup = compareGrade.onblur = applyGrade
+compareGrade.onkeyup = compareGrade.onblur = endCompare
 document.addEventListener('keydown', e => {
   if (e.code==='F2' && !e.repeat) {
     e.preventDefault()

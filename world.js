@@ -8,6 +8,12 @@ const mineSprites = mineImages.map(src => {
   return image
 })
 const tiles = new Map()
+const slab = new Image()
+slab.onload = () => {
+  tiles.clear()
+  groundKey = null
+}
+slab.src = slabURL
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
 let c = ctx, unit, cx, cy, mapCenter, storyCenter, lastFrame = 0
 let emerging = [], growthStart = -2000, camera, origin
@@ -103,46 +109,48 @@ function sprite(id, x, y, width) {
     width,
   )
 }
-function tree(x, y, k) {
+function tree(x, y, k, active = false) {
   c.save()
   c.translate(x, y)
   c.scale(k, k)
-  diamond(4, 0, 13, '#2d5442')
+  diamond(4, 0, 13, active ? '#61963b' : '#2d5442')
   rect('#473c34', -2, -13, 5, 15)
   rect('#785438', -2, -8, 2, 8)
   for (let [a, b, r, col] of [
-    [0, -17, 13, '#183f38'],
-    [-4, -23, 10, '#183f38'],
-    [-2, -20, 11, '#265743'],
-    [-4, -24, 8, '#326b50'],
-    [-6, -27, 5, '#43805a'],
-    [6, -17, 5, '#32684c'],
-    [-10, -16, 3, '#417756'],
+    [0, -17, 13, active ? '#327438' : '#183f38'],
+    [-4, -23, 10, active ? '#327438' : '#183f38'],
+    [-2, -20, 11, active ? '#429738' : '#265743'],
+    [-4, -24, 8, active ? '#6cb833' : '#326b50'],
+    [-6, -27, 5, active ? '#a7dd43' : '#43805a'],
+    [6, -17, 5, active ? '#80cb38' : '#32684c'],
+    [-10, -16, 3, active ? '#84ce3f' : '#417756'],
   ]) {
     rect(col, a - r, b - r * 0.58, r * 2, r * 1.16)
     rect(col, a - r * 0.6, b - r, 1.2 * r, r * 2)
   }
-  rect('#59895e', -9, -30, 5, 3)
+  rect(active ? '#e2f57a' : '#59895e', -9, -30, 5, 3)
   c.restore()
 }
-function starterTile(x, y, unit) {
+function starterTile(x, y, unit, paved) {
   for (const [depth, color] of [
     [0.31, '#293e34'],
     [0.27, '#633f2c'],
     [0.22, '#ac6037'],
     [0.14, '#dc944a'],
-    [0.07, '#528237'],
-    [0, '#e5e996'],
-    [-0.025, '#a7d955'],
+    [0.07, paved ? '#61606a' : '#528237'],
+    [0, paved ? '#afa9a4' : '#e5e996'],
+    [-0.025, paved ? '#afa9a4' : '#a7d955'],
   ]) {
     diamond(x, y + depth * unit, unit * (depth < 0 ? 0.96 : 1), color)
   }
 }
 // Текстура каждой клетки постоянна при росте острова и смене масштаба.
 function tileImage(id) {
-  const occupied = cells.has(id)
+  const building = cells.get(id)
+  const paved = building && (building.mine || !places[building.place].natural)
+  const surface = paved ? 'slab' : building ? 'natural' : 'plot'
   const cached = tiles.get(id)
-  if (cached && cached.occupied === occupied) return cached.image
+  if (cached && cached.surface === surface) return cached.image
   const image = document.createElement('canvas')
   const unit = 160
   image.width = 324
@@ -152,7 +160,17 @@ function tileImage(id) {
   const x = 162, y = 124, v = rich(id)
   let seed = 92 + id * 139
   const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647
-  starterTile(x, y, unit)
+  starterTile(x, y, unit, paved)
+  if (paved) {
+    if (slab.naturalWidth) c.drawImage(slab, x-unit, y-unit/2-5, unit*2, unit)
+  } else {
+    meadow(x, y, unit, v && !building, !building, rand)
+  }
+  c = previous
+  tiles.set(id, {surface, image})
+  return image
+}
+function meadow(x, y, unit, v, vacant, rand) {
   if (v) {
     diamond(x, y, unit * 0.87, '#59865d')
     diamond(x, y, unit * 0.83, '#75c993')
@@ -179,45 +197,20 @@ function tileImage(id) {
       rect(['#fff9c9', '#ff9040', '#fff271'][f % 3], X, Y, p * 1.6, p * 1.6)
     }
   }
-  if (!occupied) {
-    for (let [u, w] of [
-      [-0.48, 0],
-      [0.4, -0.05],
-      [0.21, -0.19],
-      [-0.34, 0.1],
-    ]) {
-      let k = rand()
-      if (k > 0.22)
-        tree(x + u * unit, y + w * unit, unit * (0.0028 + k * 0.006))
-    }
-    if (v) {
-      for (let [u, w, s] of [
-        [-0.14, 0.13, 0.21],
-        [0.04, 0.11, 0.32],
-        [0.19, 0.14, 0.18],
-      ])
-        sprite(14, x + u * unit, y + w * unit, s * unit)
-    } else {
-      diamond(x, y + unit * 0.055, unit * 0.116, '#689c3e88')
-      rect(
-        '#faffc9',
-        x - unit * 0.07,
-        y + unit * 0.045,
-        unit * 0.14,
-        unit * 0.027,
-      )
-      rect(
-        '#faffc9',
-        x - unit * 0.014,
-        y - unit * 0.01,
-        unit * 0.028,
-        unit * 0.14,
-      )
-    }
+  if (!vacant) return
+  // Даже у самых крупных крон остаётся просвет до бордюра и значка.
+  for (const side of [-1,1]) {
+    const k = rand()
+    if (k > .17) tree(x + side*unit*(.39+k*.07), y + unit*.105, unit*(.005+k*.003), true)
   }
-  c = previous
-  tiles.set(id, {occupied, image})
-  return image
+  if (v) {
+    for (const [u,w,s] of [[-.12,-.07,.17],[0,-.08,.24],[.12,-.07,.15]])
+      sprite(14, x + u*unit, y + w*unit, s*unit)
+  }
+  for (const [reach,half,color] of [[26,10,'#121522'],[21,5,'#fff']]) {
+    rect(color,x-reach,y-half,reach*2,half*2)
+    rect(color,x-half,y-reach,half*2,reach*2)
+  }
 }
 function terrain(t) {
   const row = id => id % 7 + Math.floor(id / 7)
@@ -237,30 +230,61 @@ function terrain(t) {
     }
     c.globalAlpha = 1
   }
-  if (!found.size) return
-  // Только общие грани соседних участков становятся дорогами.
+  const edges = []
+  const degree = new Map()
   for (const id of ids) {
     const [x,y] = coords(id)
     for (const dir of [-1,1]) {
       const neighbor = id + (dir === 1 ? 1 : 7)
       if (!available(neighbor)) continue
-      c.globalAlpha = Math.min(reveal(id,t), reveal(neighbor,t)) ** 3
-      for (const [k,color] of [[.13,'#f3db9b'],[.095,'#656e78']]) {
-        const a = unit*k
-        poly(color,x-a,y+unit/2-dir*a/2,x+a,y+unit/2+dir*a/2,
-          x+dir*unit+a,y+dir*a/2,x+dir*unit-a,y-dir*a/2)
-      }
-      for (let n=.1;n<1;n+=.17)
-        rect('#ffedc8',x+dir*n*unit,y+(1-n)*unit/2,unit*.044,1.7)
+      // Номер вершины совпадает с ID клетки над её нижним углом.
+      const end = id - (dir === 1 ? 7 : 1)
+      const opacity = Math.min(reveal(id,t), reveal(neighbor,t)) ** 3
+      if (!opacity) continue
+      edges.push({x, y:y+unit/2, dir, opacity, start:id, end})
+      for (const v of [id,end]) degree.set(v,(degree.get(v) || 0)+1)
+    }
+  }
+  // Одинаковая сетка для всех слоёв. Асфальт перекрывает бортики на стыках.
+  for (const [half,dy,color] of [
+    [.087,-.021,'#f8ead2'], [.078,-.007,'#393c4a'], [.061,.008,'#626877'],
+  ]) {
+    for (const edge of edges) {
+      const left = degree.get(edge.start) > 1 ? -half : 0
+      const right = degree.get(edge.end) > 1 ? 1+half : 1
+      stripe(edge,left,right,-half,half,dy,color)
+    }
+  }
+  for (const edge of edges) {
+    for (let i=0;i<5;i++) {
+      const p = .21 + i*.145
+      stripe(edge,p-.036,p+.036,-.009,.009,.008,'#ffecbc')
+    }
+    for (const [v,p] of [[edge.start,.114],[edge.end,.886]]) {
+      if (degree.get(v) < 3) continue
+      stripe(edge,p-.01,p+.01,-.05,.05,.008,'#f8f2df')
     }
   }
   c.globalAlpha = 1
 }
-function label(x, y, t, col = '#ffdc54') {
-  c.font = Math.max(12, Math.min(18, unit * 0.17)) + 'px Russo, sans-serif'
+// Прямоугольник в координатах дороги. u идёт вдоль, v — поперёк.
+function stripe({x,y,dir,opacity},a,b,l,r,dy,color) {
+  c.globalAlpha = opacity
+  const corner = (u,v) => [x + dir*(u+v)*unit, y + ((v-u)/2+dy)*unit]
+  c.fillStyle = color
+  c.beginPath()
+  c.moveTo(...corner(a,l))
+  c.lineTo(...corner(a,r))
+  c.lineTo(...corner(b,r))
+  c.lineTo(...corner(b,l))
+  c.closePath()
+  c.fill()
+}
+function label(x, y, t, col = '#ffdc54', min = 12) {
+  c.font = Math.max(min, Math.min(18, unit * 0.17)) + 'px Russo, sans-serif'
   c.textAlign = 'center'
   c.lineJoin = 'round'
-  c.lineWidth = 4
+  c.lineWidth = unit < 70 ? 2.5 : 4
   c.strokeStyle = '#233449'
   c.strokeText(t, x, y)
   c.fillStyle = col
@@ -297,18 +321,83 @@ function traffic(t) {
     c.restore()
   }
 }
+// Точка опоры в долях кадра спрайта, отсчёт от левого верхнего угла.
+// Центр основания разный у плоских мест, башен и шахт.
+const anchors = {
+  mine1: [.5,.82], mine2: [.5,.81], mine3: [.5,.81],
+  park: [.5,.745], arena: [.5,.77], garden: [.5,.79],
+  plaza: [.5,.835], tower: [.5,.927], dahl: [.5,.772],
+  statues: [.5,.772], derkul: [.5,.773], lakes: [.5,.753],
+  chalk: [.5,.8], artem: [.5,.923], lavra: [.5,.806],
+}
+const silhouettes = new Map()
 function building(b, x, y, w) {
-  if (b.mine === 1 || b.mine === 3) {
-    const image = mineSprites[b.mine === 1 ? 0 : 1]
-    if (image.naturalWidth) return c.drawImage(image, x-w/2, y-w, w, w)
+  const key = b.mine ? 'mine'+b.mine : places[b.place].slug
+  const [ax,ay] = anchors[key]
+  const image = b.mine === 1 ? mineSprites[0] : b.mine === 3 ? mineSprites[1] : sheet
+  if (!image.naturalWidth) return
+  const art = b.mine ? 0 : places[b.place].art
+  const side = sheet.width / 4
+  const source = image === sheet
+    ? [art%4*side+3, Math.floor(art/4)*side+3, side-6, side-6]
+    : [0,0,image.width,image.height]
+  const shadow = grade.shadows[key]
+  if (shadow.opacity && !comparing) {
+    // Маска берётся из альфа-канала самого спрайта и создаётся только один раз.
+    if (!silhouettes.has(key)) {
+      const mask = document.createElement('canvas')
+      mask.width = mask.height = 160
+      const g = mask.getContext('2d')
+      g.drawImage(image,...source,0,0,160,160)
+      g.globalCompositeOperation = 'source-in'
+      g.fillStyle = '#162037'
+      g.fillRect(0,0,160,160)
+      silhouettes.set(key,mask)
+    }
+    c.save()
+    c.globalAlpha *= shadow.opacity/100
+    c.translate(x+w*shadow.x/100, y+w*shadow.y/100)
+    c.transform(shadow.width/100,0,-shadow.skew/100,shadow.height/100,0,0)
+    c.drawImage(silhouettes.get(key),-ax*w,-ay*w,w,w)
+    c.restore()
   }
-  sprite(b.mine ? 0 : places[b.place].art, x, y, w)
+  c.drawImage(image,...source,x-ax*w,y-ay*w,w,w)
+}
+
+function birds(time) {
+  if (!gameStarted || reducedMotion.matches) return
+  const right = 2*mapCenter
+  const height = bottomPanel() ? innerHeight*.76 : innerHeight
+  const px = mobile() ? 1 : 2
+  for (let side=0;side<2;side++) {
+    const cycle = time/12500 + side*.53
+    const p = (cycle%1)*1.3
+    if (p>1) continue
+    const count = Math.floor(cycle+side)%2 ? 1 : 4
+    for (let i=0;i<count;i++) {
+      const dx = (i%2 ? -1 : 1)*Math.ceil(i/2)*14
+      const x = (side ? right : 0) + (side ? -1 : 1)*
+        (right*(.105+.052*Math.sin(6*p)) + dx*px)
+      const y = height*(1.08-p*1.22) + (Math.ceil(i/2)*12+3*Math.sin(p*18+i))*px
+      const lift = [0,-1,-2,-1,0,1,1,0][Math.floor(time/90+i*1.7)%8]
+      rect('#243448',x-2*px,y,5*px,3*px)
+      rect('#fff4ce',x-px,y,3*px,2*px)
+      for (const sign of [-1,1]) {
+        for(let j=1;j<=3;j++) {
+          const wx = x+sign*(1+j*2)*px
+          const wy = y+Math.round(j*lift*.7)*px
+          rect('#203344',wx-px,wy,3*px,2*px)
+          if (j<3) rect('#eaf9ff',wx-px,wy,3*px,px)
+        }
+      }
+    }
+  }
 }
 let sceneTime = 0, groundKey
 function draw(t) {
   requestAnimationFrame(draw)
   if (t - lastFrame < 39 || !sheet.naturalWidth) return
-  // Освобождаем место под рассказ Розы. При выборе клетки камера неподвижна.
+  // Освобождаем место под рассказ гида. При выборе клетки камера неподвижна.
   if (selected === null) {
     const target = $('snapshot').hidden ? mapCenter : storyCenter
     const blend = reducedMotion.matches ? 1 : Math.min(1, (t - lastFrame) / 120)
@@ -336,7 +425,9 @@ function draw(t) {
     groundKey = emerging.every(id => reveal(id,t) === 1) ? key : null
   }
   c.clearRect(0, 0, innerWidth, innerHeight)
+  birds(sceneTime)
   traffic(sceneTime)
+  const mineLabels = []
   for (let row = 0; row < 2 * size() - 1; row++)
     for (let i = 0; i < size(); i++) {
       let j = row - i
@@ -355,7 +446,7 @@ function draw(t) {
         diamond(x, y, unit * 0.84, '#ffb12255')
         if (choice && !b) {
           c.globalAlpha = 0.65
-          building(choice, x, y + .31*unit, unit)
+          building(choice, x, y - .025*unit, unit)
           c.globalAlpha = 1
         }
       }
@@ -368,28 +459,25 @@ function draw(t) {
         w *=
           Math.max(0.01, Math.min(1, (t - builtAt) / 230)) +
           0.09 * Math.sin(((t - builtAt) / 450) * Math.PI)
-      diamond(x, y + 0.04 * unit, 0.78 * unit, '#3d663888')
-      building(b, x, y + 0.32 * unit, w)
+      building(b, x, y - .025*unit, w)
       if (b.mine) {
-        label(
-          x,
-          y + 0.29 * unit - w,
-          '★'.repeat(b.mine) + '☆'.repeat(3 - b.mine),
-        )
-        if (rich(id)) label(x, y + 0.35 * unit, '×2')
+        const stars = '★'.repeat(b.mine) + '☆'.repeat(3-b.mine)
+        // Высокая постройка на следующей диагонали может закрыть подпись.
+        const lower = cells.has(id+8) ? .135 : .285
+        mineLabels.push([x, y + lower*unit, stars + (rich(id) ? ' ×2' : '')])
         if (b.mine === 3) {
           for (let i=0;i<4;i++) {
             const p = (sceneTime/1700 + i*.25) % 1
             const r = Math.sin(p*Math.PI)*unit*.045
             const sx = x + Math.sin(i*4+id)*w*.45, sy = y - w*p*.85
-            diamond(sx,sy,r,'#fff78b')
-            rect('#fff',sx-1,sy-r,2,r*2)
+            rect('#ffcf35',sx-r,sy-1,r*2,3)
+            rect('#fff',sx-1,sy-r,3,r*2)
           }
         }
         if (b.mine !== 2) continue
         let a = sceneTime / 370
         c.save()
-        c.translate(x + w * 0.02, y + 0.32 * unit - w * 0.86)
+        c.translate(x + w * 0.02, y - .025*unit - w * .67)
         c.rotate(a)
         for (let m = 0; m < 3; m++) {
           c.rotate(Math.PI / 3)
@@ -398,6 +486,7 @@ function draw(t) {
         c.restore()
       }
     }
+  for (const [x,y,text] of mineLabels) label(x,y,text,'#ffdc54',9)
   drawBloom(t)
 }
 sheet.onload = () => {

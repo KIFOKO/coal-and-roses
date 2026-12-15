@@ -1,7 +1,7 @@
 // Use the embedded PNG directly. Blob URLs fail on file:// in Firefox,
 // and the full sheet exceeds Chromium's CSS custom property size limit.
 const spriteStyle = document.createElement('style')
-spriteStyle.textContent = `i[data-art], .chip { background-image: url("${SHEET_URL}"); }`
+spriteStyle.textContent = `i[data-art] { background-image: url("${SHEET_URL}"); }`
 document.head.append(spriteStyle)
 const panel = $('panel'),
   action = $('action')
@@ -138,6 +138,18 @@ function hideGuide() {
   $('guide').hidden = true
   $('help').hidden = false
 }
+function setNarrator(inCity) {
+  const [name, role, portrait] = inCity ? narrators[tier()] : ['Роза', '', 'guide']
+  $('girl').src = 'assets/' + portrait + '.png'
+  $('girl').alt = name
+  $('speech').dataset.name = name
+  $('guide').classList.toggle('historical', inCity)
+  if (role) {
+    const bio = document.createElement('small')
+    bio.textContent = role
+    $('speech').prepend(bio)
+  }
+}
 function say(html, id = null) {
   const s = $('speech')
   $('snapshot').hidden = true
@@ -150,6 +162,7 @@ function say(html, id = null) {
           ? 'heart'
           : 'new'
   s.innerHTML = html
+  setNarrator(true)
   closeBtn(s, hideGuide)
   $('guide').hidden = false
   $('help').hidden = true
@@ -357,6 +370,7 @@ function build(id, fast = false) {
   const previous = landCount()
   const moving = choice.from !== undefined,
     old = tier(),
+    oldPower = power(),
     b = { ...choice }
   if (moving) {
     moves++
@@ -374,6 +388,7 @@ function build(id, fast = false) {
     else found.add(b.place)
   }
   cells.set(id, b)
+  if (!fast) syncCitySound()
   lastBuild = id
   builtAt = performance.now()
   cancel()
@@ -382,7 +397,7 @@ function build(id, fast = false) {
   if (!moving) expand(previous)
   resetHint()
   if (tier() !== old) {
-    if (tier() > 1) toast('Уровень ' + (tier() + 1) + ' · ' + tools[tier()] + ' · Новые участки!')
+    levelEffect(oldPower)
     note(784, 0.4, 0.22)
   }
   if (!moving && !b.mine) award(id, old)
@@ -653,21 +668,13 @@ function postcard() {
   link.click()
 }
 function confetti() {
-  for (let i = 0; i < 60; i++) {
-    const bit = document.createElement('div')
-    bit.style.cssText =
-      'position:fixed;pointer-events:none;width:9px;height:13px;top:-18px;left:' +
-      Math.random() * 100 +
-      '%;background:' +
-      ['#ff5954', '#ffc843', '#fefbec', '#66dc67'][i % 4]
-    document.body.append(bit)
-    bit.animate(
-      [
-        { transform: 'translateY(0)' },
-        { transform: 'translateY(110vh) rotate(680deg)' },
-      ],
-      { duration: 1800 + Math.random() * 1800 },
-    ).onfinish = () => bit.remove()
+  if (reducedMotion.matches) return
+  for (let i=0;i<60;i++) {
+    const bit = particle(document.body,Math.random()*innerWidth,-18,'confetti',[
+      {transform:'translateY(0)'}, {transform:'translate(32px,50vh)'},
+      {transform:'translate(-16px,110vh)'},
+    ], 1800 + Math.random()*1800)
+    bit.style.color = ['#ff5954','#ffc843','#fefbec','#66dc67'][i%4]
   }
 }
 $('help').onclick = () => {
@@ -692,6 +699,7 @@ function startGame() {
   gameStarted = true
   started = last = performance.now()
   document.body.classList.remove('menu-pending')
+  syncCitySound()
   hello()
   setTimeout(() => $('intro').remove(), 2100)
 }

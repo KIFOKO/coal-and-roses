@@ -7,7 +7,7 @@ $('skip').onclick = () => {
   cancel()
   document.body.classList.remove('start')
   document.querySelector('header').hidden = false
-  for (const id of ['brand','rate','xp','album','sfx','sound']) $(id).hidden = false
+  for (const id of ['brand','rate','xp','album','sfx','city-sound','sound']) $(id).hidden = false
   guide('free')
   update()
 }
@@ -39,8 +39,8 @@ function guide(next, target, proceed) {
     .forEach((el) => el.classList.remove('focus'))
   if (target) $(target).classList.add('focus')
   $('dig').disabled = !['dig', 'save', 'saveUpgrade', 'free'].includes(step)
-  for (const id of ['album', 'sfx', 'sound', 'help'])
-    $(id).disabled = step !== 'free'
+  for (const id of ['album', 'sfx', 'city-sound', 'sound', 'help'])
+    $(id).disabled = step !== 'free' || (id === 'city-sound' && !window.AudioContext)
   if (step === 'free') {
     resetHint()
     hideGuide()
@@ -52,6 +52,7 @@ function guide(next, target, proceed) {
   const line = document.createElement('p')
   line.textContent = rosa.lessons[next]
   $('speech').replaceChildren(line)
+  setNarrator(next === 'growth' || next === 'postcard')
   if (proceed) $('speech').append(button('Дальше →', null, 'green'))
 }
 function hello() {
@@ -91,7 +92,7 @@ function afterUpgrade() {
   guide('upgraded', null, () => {
     $('album').hidden = false
     guide('book', 'album', () => {
-      for (const id of ['brand', 'sfx', 'sound', 'help']) $(id).hidden = false
+      for (const id of ['brand', 'sfx', 'city-sound', 'sound', 'help']) $(id).hidden = false
       guide('controls', 'sound', () => {
         guide('free')
         story(0)

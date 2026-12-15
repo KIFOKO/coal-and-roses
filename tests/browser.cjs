@@ -16,7 +16,7 @@ const { chromium } = require('playwright'),
       await touch.setViewportSize({ width, height })
       await touch.tap('#dig')
       const obscured = await touch.evaluate(() =>
-        ['#stats i', '#dig i', '#album', '#sound', '#sfx'].filter(selector => {
+        ['#stats i', '#dig i', '#album', '#sound', '#sfx', '#city-sound'].filter(selector => {
           const el = document.querySelector(selector)
           const r = el.getBoundingClientRect()
           const center = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)
@@ -128,9 +128,12 @@ const { chromium } = require('playwright'),
         await p.waitForTimeout(650)
 
         assert.equal(await ev(() => rate()), 13.2)
+        assert.equal(await ev(() => $('speech').dataset.name), 'Джон Юз')
         for (let visit = 0; visit < 2; visit++) {
           await p.click('#snapshot', { force: true })
           await click('.next')
+          assert.ok(await ev(() => panel.scrollWidth === panel.clientWidth &&
+            document.documentElement.scrollWidth === innerWidth))
           assert.equal(
             await ev(() =>
               document.querySelector('.photo').getAttribute('src'),
@@ -203,6 +206,10 @@ const { chromium } = require('playwright'),
           await click('.nextPlace')
           assert.equal(await ev(() => found.size), i + 1)
           if (i === 1) await next()
+          assert.ok(await ev(() => $('speech').dataset.name === narrators[tier()][0]))
+          if ([1,4,7,11].includes(i)) {
+            assert.ok(await ev(() => !$('gain').hidden && $('gain').textContent.endsWith('+' + power() + ' за клик')))
+          }
           if (i < 11) await click('#speech .close')
         }
         assert.equal(await ev(() => $('resultsButton').hidden), true)

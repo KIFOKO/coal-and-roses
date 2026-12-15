@@ -66,11 +66,11 @@ function sceneryTile(variant) {
   const base = c
   c = trees.getContext('2d')
   c.translate(130,130)
-  const count = [2,8,5,3,12,2,2,4][kind]
+  const count = [0,8,5,0,12,0,2,4][kind]
   for(let i=0;i<count;i++) {
     const y = (i/count-.5)*65
     const limit = 103-2*Math.abs(y)
-    const x = [0,3,5,6].includes(kind)
+    const x = kind===6
       ? (i%2 ? 1 : -1)*(limit-6) : (random()*2-1)*limit
     const k=.48+random()*.72
     if(kind===1 || random()<.48) pine(x,y,k)

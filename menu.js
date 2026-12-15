@@ -6,11 +6,12 @@
   const info = document.getElementById('menu-info')
   const fullscreen = document.getElementById('fullscreen-toggle')
   const icon = fullscreen.querySelector('path')
-  // Delegate both switches to the original game controls; no second audio engine.
+  // Delegate the switches to the original game controls; no second audio engine.
   let leaving = false
   const audioControls = [
     [document.getElementById('menu-sfx'), document.getElementById('sfx')],
-    [document.getElementById('menu-music'), document.getElementById('sound')]
+    [document.getElementById('menu-music'), document.getElementById('sound')],
+    [document.getElementById('menu-city-sound'), document.getElementById('city-sound')]
   ]
   if (typeof paused !== 'undefined') paused = true
   function attemptResumeAudio() {

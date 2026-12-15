@@ -21,8 +21,8 @@
     for (let i = 0; i < (compact ? 15 : 27); i++) {
       item('ambient-glint', `left:${random(4,96)}%;top:${random(31,91)}%;--size:${random(9,29)}px;--period:${random(3,7)}s;--delay:-${random(0,7)}s`)
     }
-    for (let i = 0; i < (compact ? 7 : 12); i++) {
-      item('ambient-petal', `left:${random(2,96)}%;--size:${Math.round(random(20,30))}px;--drift:${random(-105,105)}px;--period:${random(10,17)}s;--delay:-${random(0,17)}s`)
+    for (let i = 0; !gameStarted && i < (compact ? 9 : 15); i++) {
+      item('ambient-leaf', `left:${random(2,96)}%;--size:${Math.round(random(32,47))}px;--drift:${random(-105,105)}px;--period:${random(10,17)}s;--delay:-${random(0,17)}s`)
     }
     for (let i = 0; i < 2; i++) {
       item('ambient-cloud', `--y:${2+i*4}%;--period:${55+i*17}s;--delay:-${21+i*25}s`)
@@ -31,12 +31,15 @@
   }
   buildAtmosphere()
   motion.addEventListener('change', buildAtmosphere)
+  $('menu-play').addEventListener('click', () => {
+    scene.querySelectorAll('.ambient-leaf').forEach(leaf => leaf.remove())
+  })
   const greetings = [
-    'Привет! Построим город вместе?',
-    'Начнём с маленькой шахты!',
-    'В Донбассе столько интересных мест!',
-    'Собери все 12 мест и создай открытку!',
-    'Я буду рядом и помогу тебе.'
+    $('rosa-greeting').textContent,
+    'Как звучит город? Включи фон кнопкой с домами.',
+    'В Луганске есть музей Даля. Заглянем?',
+    'Какие краски понадобятся для меловых скал?',
+    'Собери 12 мест и сохрани город на открытке!',
   ]
   let phrase = 0
   function sparkle(rect, parent) {
@@ -51,6 +54,10 @@
   }
   portrait.addEventListener('click', () => {
     phrase=(phrase+1)%greetings.length
+    const [name,,slug] = narrators[phrase]
+    portrait.querySelector('img').src = 'assets/'+slug+'.png'
+    portrait.querySelector('img').alt = name
+    portrait.querySelector('.rosa-name').firstChild.textContent = name+' '
     document.getElementById('rosa-greeting').textContent=greetings[phrase]
     sparkle(portrait.getBoundingClientRect(),menu)
   })

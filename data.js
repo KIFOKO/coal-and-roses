@@ -61,6 +61,8 @@ const places = [
   },
 ].map(({ name, slug, history }, id) => ({
   name,
+  slug,
+  natural: slug === 'lakes' || slug === 'chalk',
   history,
   art: id + 1,
   photo: slug + '-1',
@@ -70,6 +72,13 @@ const prices = [
   25, 100, 300, 800, 1700, 2900, 4700, 6800, 9400, 13000, 18000, 24000,
 ]
 const thresholds = [0, 2, 5, 8, 12]
+const narrators = [
+  ['Джон Юз', 'Промышленник, основатель Юзовки', 'hughes'],
+  ['Сергей Прокофьев', 'Композитор из Сонцовки', 'prokofiev'],
+  ['Владимир Даль', 'Составитель словаря из Луганска', 'dahl'],
+  ['Архип Куинджи', 'Художник из Мариуполя', 'kuindzhi'],
+  ['Иван Кавалеридзе', 'Скульптор, автор памятника Артёму', 'kavaleridze'],
+]
 const tools = [
   'Кирка',
   'Отбойный молоток',
@@ -120,7 +129,7 @@ function rate() {
   return (base * (10 + found.size)) / 10
 }
 function power() {
-  return Math.max([1, 5, 15, 40, 100][tier()], Math.ceil(rate() / 5))
+  return Math.max([1, 5, 15, 40, 100][tier()], Math.ceil(rate() / 5) + tier())
 }
 function minePrice() {
   return [10, 70, 350, 1200, 2700, 5000][mines()]

@@ -223,7 +223,7 @@ h2 {
   pointer-events: auto;
 }
 #speech:before {
-  content: 'Роза';
+  content: attr(data-name);
   position: absolute;
   top: -19px;
   left: 12px;
@@ -582,24 +582,21 @@ dialog button {
   z-index: 6;
 }
 .chip {
-  width: 16px;
-  height: 16px;
-  background-position: 66.667% 100%;
-  background-size: 400% 400%;
-  image-rendering: pixelated;
+  width: 18px;
+  height: 18px;
+  background:
+    linear-gradient(#a7c7d7 0 0) 28% 22% / 25% 12.5% no-repeat,
+    linear-gradient(#566881 0 0) 34% 39% / 50% 25% no-repeat,
+    linear-gradient(#303d58 0 0) 50% 45% / 75% 62.5% no-repeat,
+    #101932;
+  clip-path: polygon(25% 0,75% 0,75% 13%,88% 13%,88% 38%,100% 38%,100% 75%,88% 75%,88% 88%,63% 88%,63% 100%,25% 100%,25% 88%,13% 88%,13% 75%,0 75%,0 38%,13% 38%,13% 13%,25% 13%);
 }
-#rain .chip {
-  position: absolute;
-  opacity: 0.92;
-}
-.spark {
-  width: 10px;
-  height: 10px;
-  background: #fff6a0;
-  box-shadow:
-    0 0 0 2px #f7a425,
-    0 0 10px 4px #ffcf39;
-  border-radius: 2px;
+#rain .chip { position: absolute; opacity: .92 }
+.spark, .glint {
+  width: 14px; height: 14px;
+  color: #ffcd36;
+  background: linear-gradient(#fffee2 0 0) center / 28% 28% no-repeat, currentColor;
+  clip-path: polygon(42% 0,58% 0,58% 28%,72% 28%,72% 42%,100% 42%,100% 58%,72% 58%,72% 72%,58% 72%,58% 100%,42% 100%,42% 72%,28% 72%,28% 58%,0 58%,0 42%,28% 42%,28% 28%,42% 28%);
 }
 .shortage {
   background: #cb383c;
@@ -952,19 +949,14 @@ dialog[open] {
   border-top-color: var(--ink);
 }
 @keyframes tip { 50% { transform: translateY(-6px) rotate(2deg) } }
-.wave,.glint {
+.glint, .confetti {
   position: fixed;
   pointer-events: none;
   z-index: 6;
-  color: #ffdf51;
-  font-size: 19px;
-  text-shadow: 0 1px 3px #a36616, 0 0 9px white;
 }
-.wave {
-  aspect-ratio: 2;
-  border: 4px solid #fff3a1;
-  box-shadow: 0 0 12px 4px #ffbd24;
-  border-radius: 50%;
+.confetti {
+  width: 8px; height: 8px; background: currentColor;
+  box-shadow: 4px 4px currentColor, 0 4px #19314d;
 }
 @media (min-width:821px) {
   #guide, #guide:has(#snapshot:not([hidden])) {
@@ -1109,7 +1101,7 @@ nav {
   font-size: 15px;
 }
 #album svg { width: 23px }
-#sfx, #sound { width: 44px; height: 46px; border-radius: 12px }
+#sfx, #sound, #city-sound { width: 40px; padding: 0; height: 46px; border-radius: 12px }
 .forge {
   --diameter: min(16vw, 36vh, 260px);
   display: grid;
@@ -1214,10 +1206,11 @@ nav {
     width: 28%;
     max-width: 116px;
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(3, minmax(0,1fr));
+    gap: 3px;
   }
-  #album { grid-column: span 2; flex-direction: row; gap: 4px }
-  #sound, #sfx { width: 100%; height: 37px }
+  #album { grid-column: span 3; flex-direction: row; gap: 4px }
+  #sound, #sfx, #city-sound { width: 100%; font-size: 16px; height: 37px }
   .forge { --diameter: clamp(76px, 13dvh, min(32vw, 136px)) }
   .forge h2 { display: none }
   #power { font-size: 14px; padding: 2px 7px }
@@ -1229,8 +1222,9 @@ nav {
   aside { left: auto; width: 29%; height: 100% }
   header { right: 30% }
   nav { width: 90%; left: 5%; display: flex; max-width: none }
-  #sfx, #sound { width: 32px }
-  #album svg, #tool { display: none }
+  #sfx, #sound, #city-sound { width: 32px }
+  #album svg { display: none }
+  #tool { right: auto; width: 92%; translate: 0 calc(var(--diameter) / 2 + 38px) }
   .forge { --diameter: min(21vw, 32dvh) }
   #guide { bottom: 4px }
   #skip { top: 68px }
@@ -1238,6 +1232,8 @@ nav {
 
 #panel.gallery[open] {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-x: hidden;
   grid-template-rows: auto minmax(100px, 1fr) auto auto auto;
   width: min(91vw, 1080px);
   height: min(90dvh, 880px);
@@ -1258,7 +1254,7 @@ nav {
 .gallery h2 { margin: 4px 44px 10px }
 .gallery .close { font-size: 30px; margin: 0; z-index: 1 }
 .gallery button:not(.close) { color: var(--ink) }
-.stage { position: relative; min-height: 0; background: #081522 }
+.stage { overflow: hidden; min-width: 0; position: relative; min-height: 0; background: #081522 }
 .gallery .photo { width: 100%; height: 100%; max-height: none; object-fit: contain }
 .gallery :is(.next, .prev) {
   position: absolute;
@@ -1398,3 +1394,54 @@ nav {
 #inspector small { display: block; color: #afbecd; margin-top: 8px }
 #inspector .save { background: #247453 }
 #inspector #exportGrade { margin-top: 8px; width: 100% }
+
+#guide.historical { animation: none }
+.historical #speech::before {
+  background: #136862;
+  white-space: nowrap;
+  font-size: clamp(13px, 1.2vw, 16px);
+  padding: 4px 10px;
+}
+.historical #speech small { font: bold 13px/1.2 Arial,sans-serif; margin: 0 16px 6px 0 }
+#city-sound, #main-menu #menu-city-sound { font-size: 20px; position: relative }
+:is(#city-sound,#menu-city-sound)[aria-pressed=false]::after {
+  content: '';
+  position: absolute;
+  left: 12%; top: 46%; width: 76%; height: 3px;
+  transform: rotate(-45deg);
+  background: #be3543;
+  box-shadow: 0 1px var(--paper);
+}
+@media(min-width:821px) and (max-width:1300px) {
+  #album span { display: none }
+  nav { gap: 3px }
+  #sfx, #sound, #city-sound { width: 35px; font-size: 18px }
+}
+@media(max-height:510px) {
+  .historical #speech { padding-top: 32px }
+  .historical #speech::before { top: 1px }
+}
+#shadow-sprite { width: 94%; margin: 3%; padding: 5px; font: inherit }
+
+#gain {
+  position: absolute;
+  translate: 0 calc(var(--diameter) / 2 + 88px);
+  font-size: 15px;
+  padding: 6px 12px;
+  background: #ffe479;
+  color: #233449;
+  border: var(--line);
+  box-shadow: 0 3px #162b46;
+  border-radius: 8px;
+  pointer-events: none;
+}
+@media (max-width:820px) and (min-height:511px) {
+  #gain { right: 1%; width: 30%; font-size: 11px; padding: 2px; translate: 0 27px }
+  .forge:has(#gain:not([hidden])) #tool { translate: 0 -12px }
+}
+@media (max-height:430px) {
+  #gain { font-size: 12px; padding: 2px; translate: 0 calc(var(--diameter) / 2 + 70px) }
+}
+
+/* При переходе на второй и пятый уровни подсказка затемняет только карту. */
+body.reading:has(#gain:not([hidden])) :is(header,aside) { z-index: 5 }
