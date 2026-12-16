@@ -18,6 +18,14 @@ document.addEventListener('click', e => {
   advance()
 }, true)
 
+const lessonKeywords = {
+  dig: '10 раз', balance: 'добычу за клик', mineTile: 'участок с плюсом',
+  firstMine: 'Построй шахту', income: '2 угля в секунду', save: '25 угля',
+  parkTile: 'новый участок', firstPark: 'Парк кованых фигур', vein: 'жиле ×2',
+  selectMine: 'Нажми на шахту', relocate: 'Перенести', destination: 'углём ×2',
+  saveUpgrade: '40 угля', upgradeTile: 'шахту на жиле', upgradeAction: 'Улучшить',
+  upgraded: 'Построй арену', growth: 'ещё шахту',
+}
 function guide(next, target, proceed) {
   $('hand').hidden = true
   step = next
@@ -50,7 +58,7 @@ function guide(next, target, proceed) {
   $('snapshot').hidden = true
   if (next === 'parkStory') { $('guide').hidden = true; return }
   const line = document.createElement('p')
-  line.textContent = rosa.lessons[next]
+  highlight(line, rosa.lessons[next], lessonKeywords[next])
   $('speech').replaceChildren(line)
   setNarrator(next === 'growth', lessonMoods[next])
   if (proceed) $('speech').append(button('Дальше →', null, 'green'))

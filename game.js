@@ -166,11 +166,24 @@ panel.onclick = (e) => {
   if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)
     panel.close()
 }
+function highlight(element, text, keyword) {
+  const index = keyword ? text.indexOf(keyword) : -1
+  if (index < 0) {
+    element.textContent = text
+    return
+  }
+  const word = document.createElement('strong')
+  word.textContent = keyword
+  element.replaceChildren(text.slice(0, index), word, text.slice(index + keyword.length))
+}
+function showStory(element, p) {
+  highlight(element, rosa.stories[p.name], tasks[p.slug]?.keyword)
+}
 function story(id) {
   const p = places[id]
   const s = $('speech')
   s.innerHTML = '<h2>' + p.name + '</h2><p></p>'
-  s.querySelector('p').textContent = rosa.stories[p.name]
+  showStory(s.querySelector('p'), p)
   const mood = () => hearts.has(id) ? 'happy' : storyMoods[p.name]
   setNarrator(true, mood())
   closeBtn(s, hideGuide)
@@ -205,28 +218,32 @@ function gallery(p, fromAlbum = false, onChange) {
   const task = tasks[p.slug]
   modal(p.name + ' · ' + p.city + (task ? ' · ' + task.theme : ''))
   panel.classList.add('gallery')
-  const photo = document.createElement('img')
-  photo.className = 'photo'
-  let index = 0
   const files = [p.photo, ...p.extra]
   const count = document.createElement('p')
+  const credit = document.createElement('a')
+  credit.href = 'CREDITS.md'
+  credit.target = '_blank'
+  credit.textContent = 'Авторы'
+  const photos = files.map((file, i) => {
+    const img = new Image()
+    img.className = 'photo'
+    img.alt = p.name + ' · ' + (i + 1)
+    img.src = 'assets/' + file + '.jpg'
+    return img
+  })
+  let index = 0, requested = 0
+  function display(i) {
+    if (i !== requested) return
+    if (index !== i) photos[index].replaceWith(photos[i])
+    index = i
+    count.replaceChildren((i + 1) + ' / ' + files.length + ' · Архив Wikimedia Commons · ', credit)
+  }
+  // Оставляем текущий кадр и его номер до готовности нового снимка.
+  const ready = photos.map(img => img.decode().catch(() => {}))
   function slide(delta) {
-    index = (index + delta + files.length) % files.length
-    photo.src = 'assets/' + files[index] + '.jpg'
-    photo.alt = p.name + ' · ' + (index + 1)
-    count.innerHTML =
-      index +
-      1 +
-      ' / ' +
-      files.length +
-      ' · Архив Wikimedia Commons · <a href="CREDITS.md" target="_blank">Авторы</a>'
-    photo.animate(
-      [
-        { opacity: 0.35, transform: 'translateX(' + delta * 18 + 'px)' },
-        { opacity: 1, transform: 'none' },
-      ],
-      240,
-    )
+    requested = (requested + delta + files.length) % files.length
+    const i = requested
+    ready[i].then(() => display(i))
     play('scroll')
   }
   const prev = button('‹', () => slide(-1), 'prev')
@@ -235,7 +252,7 @@ function gallery(p, fromAlbum = false, onChange) {
   next.ariaLabel = 'Следующее фото'
   const stage = document.createElement('div')
   stage.className = 'stage'
-  stage.append(photo, prev, next)
+  stage.append(photos[0], prev, next)
   const history = document.createElement('p')
   history.className = 'history'
   history.textContent = p.history
@@ -253,8 +270,14 @@ function gallery(p, fromAlbum = false, onChange) {
   controls.append(favorite)
   if (fromAlbum) controls.append(button('К альбому', () => collection(false)))
   if (task) {
-    history.textContent = narrators[tier()][0] + ' · ' + rosa.stories[p.name] + ' ' + p.history
-    const quiz = challenge(p, () => files[index], controls, onChange || (() => {}))
+    if (!completedStops.has(p.slug)) {
+      showStory(history, p)
+      history.prepend(narrators[tier()][0] + ' · ')
+    }
+    const quiz = challenge(p, () => files[index], controls, () => {
+      history.textContent = p.history
+      onChange?.()
+    })
     panel.append(stage, history, quiz, count, controls)
   } else panel.append(stage, history, count, controls)
   panel.querySelector('.close').focus()
@@ -262,7 +285,7 @@ function gallery(p, fromAlbum = false, onChange) {
     if (e.key === 'ArrowLeft') slide(-1)
     if (e.key === 'ArrowRight') slide(1)
   }
-  slide(0)
+  display(0)
 }
 function cancel() {
   $('placement').hidden = true

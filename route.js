@@ -101,7 +101,10 @@ function challenge(p, currentPhoto, controls, refresh) {
   if (completedStops.has(p.slug)) success(false)
   else {
     controls.append(later)
-    box.innerHTML = '<strong>' + task.question + '</strong>'
+    const question = document.createElement('p')
+    question.className = 'question'
+    highlight(question, task.question, task.focus)
+    box.append(question)
     const options = document.createElement('div')
     if (task.options) {
       const keys = Object.keys(task.options)

@@ -152,8 +152,23 @@ function upgradeEffect(id, stars) {
   }
 }
 
-let gainTimer
+let gainTimer, levelTimer
 function levelEffect(oldPower) {
+  const banner = $('level-up')
+  banner.textContent = 'Уровень ' + (tier() + 1)
+  banner.hidden = false
+  clearTimeout(levelTimer)
+  levelTimer = setTimeout(() => banner.hidden = true, 1500)
+  banner.getAnimations().forEach(a => a.cancel())
+  if (!reducedMotion.matches) {
+    banner.animate([
+      { opacity: 0, transform: 'scale(.72)' },
+      { opacity: 1, transform: 'scale(1.08)', offset: .15 },
+      { transform: 'scale(1)', offset: .24 },
+      { opacity: 1, transform: 'scale(1)', offset: .78 },
+      { opacity: 0, transform: 'translateY(-14px)' },
+    ], { duration: 1500, easing: 'ease-out', fill: 'forwards' })
+  }
   const badge = $('gain')
   badge.textContent = '+' + oldPower + ' → +' + power() + ' за клик'
   badge.hidden = false
