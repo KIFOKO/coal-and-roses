@@ -39,9 +39,64 @@ function point(x, y) {
 function coords(id) {
   return point(id % 7, Math.floor(id / 7))
 }
+// Приближаем только слои карты, не меняя раскладку города и открытки.
+function enableMapZoom() {
+  const style = document.body.style
+  let zoom = 1, distance = 0, timer
+  function reset() {
+    clearTimeout(timer)
+    distance = 0
+    zoom = 1
+    style.removeProperty('--map-zoom')
+  }
+  function focus(x, y) {
+    style.setProperty('--map-focus', x + 'px ' + y + 'px')
+  }
+  function magnify(value) {
+    zoom = Math.min(3, Math.max(1, value))
+    style.setProperty('--map-zoom', zoom)
+  }
+  world.addEventListener('wheel', e => {
+    if (!gameStarted || !e.deltaY || distance) return
+    e.preventDefault()
+    if (zoom === 1) focus(e.clientX, e.clientY)
+    const delta = e.deltaY * (e.deltaMode ? 32 : 1)
+    magnify(zoom * Math.exp(-delta * (e.ctrlKey ? .012 : .003)))
+    clearTimeout(timer)
+    timer = setTimeout(reset, 350)
+  }, { passive: false })
+
+  function pinch(e) {
+    const [a, b] = e.targetTouches
+    if (!b) return
+    e.preventDefault()
+    const span = Math.hypot(a.clientX-b.clientX, a.clientY-b.clientY)
+    if (!distance) {
+      clearTimeout(timer)
+      focus((a.clientX+b.clientX)/2, (a.clientY+b.clientY)/2)
+      distance = Math.max(1, span)
+      hover = null
+    }
+    magnify(1.7 * span / distance)
+  }
+  world.addEventListener('touchstart', pinch, { passive: false })
+  world.addEventListener('touchmove', pinch, { passive: false })
+  world.addEventListener('touchend', e => {
+    if (distance && e.targetTouches.length < 2) {
+      e.preventDefault()
+      reset()
+    }
+  }, { passive: false })
+  world.addEventListener('touchcancel', reset)
+  window.addEventListener('blur', reset)
+  window.addEventListener('resize', reset)
+}
+enableMapZoom()
+
 function tile(e) {
-  const x = (e.clientX - cx) / unit,
-    y = (e.clientY - origin) / unit
+  const bounds = world.getBoundingClientRect()
+  const x = ((e.clientX - bounds.left) * world.width / bounds.width - cx) / unit,
+    y = ((e.clientY - bounds.top) * world.height / bounds.height - origin) / unit
   const i = Math.round(y + x / 2),
     j = Math.round(y - x / 2)
   return i >= 0 && j >= 0 && i < size() && j < size() && available(i + j * 7)
@@ -148,14 +203,22 @@ function tileImage(id, clean = false) {
     c.lineTo(x-unit,image.height)
     c.clip()
   }
+  // Травяная основа закрывает просветы по пиксельному краю тайла.
   grassTile(c,x,y,unit,v && !building && !clean)
+  const plain = !building && (!v || clean)
+  if (plain) {
+    // В первом кадре уже есть растения. Центр ромба — (128, 160).
+    c.imageSmoothingEnabled = false
+    c.drawImage(sheet, 3, 3, 256, 256, x-192, y-240, 384, 384)
+    c.imageSmoothingEnabled = true
+  }
   if (paved && slab.naturalWidth) {
     c.drawImage(slab, x-unit, y-unit/2, unit*2, unit)
   } else if (!building) {
-    plant(c,id%6,x-66,y+19,56)
-    plant(c,9+id%3,x+69,y+20,36)
-    plant(c,6+id%3,x+43,y+30,22)
-    if (v && !clean) {
+    if (!plain) {
+      plant(c,id%6,x-66,y+19,56)
+      plant(c,9+id%3,x+69,y+20,36)
+      plant(c,6+id%3,x+43,y+30,22)
       for (const [u,w,s] of [[-.12,-.07,.17],[0,-.08,.24],[.12,-.07,.15]])
         sprite(14, x + u*unit, y + w*unit, s*unit)
     }
@@ -274,24 +337,27 @@ function traffic(t) {
     c.restore()
   }
 }
-// Для каждого спрайта задаём центр основания в долях кадра и размер
-// кадра в долях ширины тайла. Прозрачные поля у объектов разные.
+// Центр основания и сторона кадра в пикселях исходного листа.
+// При экспорте тайл шириной 320 пикселей был уменьшен в 1,5 раза.
+function frame(x, y, side) {
+  return { x: x/side, y: y/side, scale: side*1.5/320 }
+}
 const buildingFrames = {
-  mine1:  { x: .5,  y: .8,   scale: .58 },
-  mine2:  { x: .46, y: .78,  scale: .61 },
-  mine3:  { x: .54, y: .78,  scale: .63 },
-  park:   { x: .5,  y: .72,  scale: .49 },
-  arena:  { x: .5,  y: .77,  scale: .665 },
-  garden: { x: .5,  y: .79,  scale: .78 },
-  plaza:  { x: .5,  y: .80,  scale: .72 },
-  tower:  { x: .5,  y: .90,  scale: .58 },
-  dahl:   { x: .5,  y: .772, scale: .55 },
-  statues: { x: .5,  y: .71,  scale: .51 },
-  derkul: { x: .5,  y: .773, scale: .69 },
-  lakes:  { x: .5,  y: .753, scale: .76 },
-  chalk:  { x: .5,  y: .8,   scale: .69 },
-  artem:  { x: .5,  y: .9,   scale: .62 },
-  lavra:  { x: .5,  y: .806, scale: .66 },
+  mine1: frame(66,104,132),
+  mine2: frame(61,103,132),
+  mine3: frame(74,104,134),
+  park: frame(55,76,110),
+  arena: frame(72,82,144),
+  garden: frame(84,84,168),
+  plaza: frame(77,123,154),
+  tower: frame(64,116,128),
+  dahl: frame(60,68,120),
+  statues: frame(55,53,110),
+  derkul: frame(77,75,154),
+  lakes: frame(84,80,168),
+  chalk: frame(76,85,152),
+  artem: frame(68,120,136),
+  lavra: frame(72,114,144),
 }
 function buildingKey(b) {
   return b.mine ? 'mine'+b.mine : places[b.place].slug
