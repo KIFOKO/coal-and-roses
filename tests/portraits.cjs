@@ -28,8 +28,11 @@ const { pathToFileURL } = require('node:url')
         const frame = img.parentElement
         const rect = frame.getBoundingClientRect()
         const floor = Math.min(innerHeight, document.querySelector('aside').getBoundingClientRect().top || innerHeight)
-        if (Math.abs(rect.bottom - floor) > 1 || rect.left + rect.width / 2 >= innerWidth / 2)
-          throw Error('Неверное положение портрета')
+        const expectedGap = matchMedia('(max-width: 560px) and (min-height: 511px)').matches ? 62 : 0
+        if (rect.left + rect.width / 2 >= innerWidth / 2)
+          throw Error(`Портрет смещён вправо при ${innerWidth}×${innerHeight}`)
+        if (Math.abs(floor - rect.bottom - expectedGap) > 1)
+          throw Error(`Неверное положение портрета при ${innerWidth}×${innerHeight}, отступ ${floor - rect.bottom} вместо ${expectedGap} px`)
         for (const [name, , slug] of [['Роза', '', 'guide'], ...narrators]) {
           for (const mood of ['neutral', 'curious', 'serious', 'surprised', 'happy']) {
             showPortrait(img, slug, name, mood)
