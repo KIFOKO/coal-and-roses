@@ -179,6 +179,26 @@ function highlight(element, text, keyword) {
 function showStory(element, p) {
   highlight(element, rosa.stories[p.name], tasks[p.slug]?.keyword)
 }
+// На сайте сразу показываем превью и заменяем его только готовым оригиналом.
+function landmarkPhoto(file, alt) {
+  const img = new Image()
+  img.alt = alt
+  const src = 'assets/' + file + '.jpg'
+  const preview = window.landmarkPreviews?.[file]
+  if (preview) img.onerror = () => {
+    img.onerror = null
+    img.src = preview
+  }
+  if (preview && location.protocol !== 'file:') {
+    img.src = preview
+    const original = new Image()
+    original.src = src
+    original.decode().then(() => {
+      img.src = src
+    }).catch(() => { /* Оставляем превью при сбое сети. */ })
+  } else img.src = src
+  return img
+}
 function story(id) {
   const p = places[id]
   const s = $('speech')
@@ -190,8 +210,7 @@ function story(id) {
   $('help').hidden = true
   const snapshot = $('snapshot')
   snapshot.hidden = false
-  snapshot.firstElementChild.src = 'assets/' + p.photo + '.jpg'
-  snapshot.firstElementChild.alt = 'Смотреть фотографии · ' + p.name
+  snapshot.replaceChildren(landmarkPhoto(p.photo, 'Смотреть фотографии · ' + p.name))
   snapshot.onclick = () => gallery(p, false, refresh)
   const fav = button('', () => {
     hearts.has(id) ? hearts.delete(id) : hearts.add(id)
@@ -225,10 +244,8 @@ function gallery(p, fromAlbum = false, onChange) {
   credit.target = '_blank'
   credit.textContent = 'Авторы'
   const photos = files.map((file, i) => {
-    const img = new Image()
+    const img = landmarkPhoto(file, p.name + ' · ' + (i + 1))
     img.className = 'photo'
-    img.alt = p.name + ' · ' + (i + 1)
-    img.src = 'assets/' + file + '.jpg'
     return img
   })
   let index = 0, requested = 0
