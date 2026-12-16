@@ -339,23 +339,23 @@ function traffic(t) {
 }
 // Центр основания и сторона кадра в пикселях исходного листа.
 // При экспорте тайл шириной 320 пикселей был уменьшен в 1,5 раза.
-function frame(x, y, side) {
-  return { x: x/side, y: y/side, scale: side*1.5/320 }
+function frame(x, y, side, zoom = 1) {
+  return { x: x/side, y: y/side, scale: zoom*side*1.5/320 }
 }
 const buildingFrames = {
   mine1: frame(66,104,132),
   mine2: frame(61,103,132),
-  mine3: frame(74,104,134),
-  park: frame(55,76,110),
+  mine3: frame(67,107,134),
+  park: frame(54,78,110,1.06),
   arena: frame(72,82,144),
-  garden: frame(84,84,168),
+  garden: frame(82,83,168,.76),
   plaza: frame(77,123,154),
   tower: frame(64,116,128),
   dahl: frame(60,68,120),
-  statues: frame(55,53,110),
-  derkul: frame(77,75,154),
-  lakes: frame(84,80,168),
-  chalk: frame(76,85,152),
+  statues: frame(53,57,110,1.17),
+  derkul: frame(72,75,154,.77),
+  lakes: frame(85,74,168,.72),
+  chalk: frame(79,86,152,.86),
   artem: frame(68,120,136),
   lavra: frame(72,114,144),
 }
